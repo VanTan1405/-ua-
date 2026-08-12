@@ -1122,20 +1122,30 @@ function setupMenu(){
     });
   });
 
+  var iceConfig = {
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' }
+      ]
+    }
+  };
+
   var bH=eid('bH');
   if(bH) bH.addEventListener('click',function(){
     var ni=eid('ni');
     G.me.name=(ni&&ni.value.trim())||'Tay Đua';
     G.isHost=true;menuCamOn=false;
-    var code='GG'+Math.random().toString(36).substring(2,6).toUpperCase();
+    var code='HCMC'+Math.floor(1000+Math.random()*9000);
     G.roomCode=code;G.me.id=code;
     try{
       if(typeof Peer === 'undefined'){ startSolo(); return; }
-      G.myPeer=new Peer(code,{host:'0.peerjs.com',port:443,secure:true});
+      G.myPeer=new Peer(code, iceConfig);
       G.myPeer.on('open',function(id){
         var rc=eid('rc');if(rc)rc.textContent=id;
         updLobby();hide('MS');show('LB');
-        toast('🎮 Phòng tạo xong! Chia sẻ mã cho bạn bè');
+        toast('🎮 Phòng tạo xong! Mã: '+id);
       });
       G.myPeer.on('connection',function(conn){
         if(G.conns.length>=G.MAX-1){conn.close();return;}
@@ -1150,7 +1160,7 @@ function setupMenu(){
           rmRemote(conn.peer);G.peers.delete(conn.peer);updLobby();
         });
       });
-      G.myPeer.on('error',function(e){toast('❌ PeerJS: '+e.message);});
+      G.myPeer.on('error',function(e){toast('❌ PeerJS: '+(e.type||e.message||e));});
     }catch(e){startSolo();}
   });
 
@@ -1163,21 +1173,24 @@ function setupMenu(){
     G.me.name=(ni&&ni.value.trim())||'Tay Đua';
     G.isHost=false;G.roomCode=code;menuCamOn=false;
     if(typeof Peer === 'undefined'){ toast('❌ PeerJS chưa sẵn sàng'); return; }
-    G.myPeer=new Peer();
-    G.myPeer.on('open',function(myId){
-      G.me.id=myId;
-      var conn=G.myPeer.connect(code,{reliable:true});
-      G.conns=[conn];
-      conn.on('open',function(){
-        conn.send({type:'JOIN',id:myId,name:G.me.name,color:G.me.color});
-        var rc=eid('rc');if(rc)rc.textContent=code;
-        updLobby();hide('MS');show('LB');
-        toast('✅ Đã vào phòng!');
+    try{
+      G.myPeer=new Peer(iceConfig);
+      G.myPeer.on('open',function(myId){
+        G.me.id=myId;
+        var conn=G.myPeer.connect(code,{reliable:true});
+        G.conns=[conn];
+        conn.on('open',function(){
+          conn.send({type:'JOIN',id:myId,name:G.me.name,color:G.me.color});
+          var rc=eid('rc');if(rc)rc.textContent=code;
+          updLobby();hide('MS');show('LB');
+          toast('✅ Đã vào phòng '+code+'!');
+        });
+        conn.on('data',function(d){onMsg(conn,d);});
+        conn.on('close',function(){toast('🔌 Mất kết nối');});
+        conn.on('error',function(e){toast('❌ Lỗi kết nối: '+(e.type||e));});
       });
-      conn.on('data',function(d){onMsg(conn,d);});
-      conn.on('close',function(){toast('🔌 Mất kết nối');});
-    });
-    G.myPeer.on('error',function(){toast('❌ Không tìm thấy phòng: '+code);});
+      G.myPeer.on('error',function(e){toast('❌ Không tìm thấy phòng: '+code);});
+    }catch(e){toast('❌ Lỗi P2P');}
   });
 
   var bS=eid('bS');
