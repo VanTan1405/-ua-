@@ -271,10 +271,10 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:var
   <div class="tb" id="tN">🔥</div>
 </div>
 
-<!-- ═══ LOCAL LIBRARIES ═══ -->
-<script src="lib/three.min.js"></script>
-<script src="lib/cannon.min.js"></script>
-<script src="lib/peerjs.min.js"></script>
+<!-- ═══ HYBRID LIBRARIES (Local Offline + Automatic CDN Fallback for GitHub Pages) ═══ -->
+<script src="lib/three.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';"></script>
+<script src="lib/cannon.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js';"></script>
+<script src="lib/peerjs.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js';"></script>
 
 <script>
 function showError(msg) {
@@ -1017,16 +1017,35 @@ function updCam(){
    DIRECT KINEMATIC ARCADE VEHICLE PHYSICS
 ═══════════════════════════════════════════════════════ */
 var carVel = 0;
-var carYaw = 0;
-var stuckT2 = 0;
+function getGridPos(slotIndex){
+  var w0 = WPS[0], w1 = WPS[1];
+  var dx = w1.x - w0.x, dz = w1.z - w0.z;
+  var fwd = new THREE.Vector3(dx, 0, dz).normalize();
+  var perp = new THREE.Vector3(-fwd.z, 0, fwd.x);
+
+  var row = Math.floor(slotIndex / 2);
+  var col = (slotIndex % 2 === 0) ? -3.8 : 3.8;
+
+  var pos = new THREE.Vector3(w0.x, 0.35, w0.z)
+    .addScaledVector(perp, col)
+    .addScaledVector(fwd, -row * 7.5);
+  return { pos: pos, yaw: Math.atan2(dx, dz) };
+}
 
 function prepRace(){
-  G.lap=0;G.nextCP=0;G.nitro=100;G.finished=false;G.speed=0;stuckT2=0;carVel=0;
+  G.lap=0; G.nextCP=0; G.nitro=100; G.finished=false; G.speed=0; stuckT2=0; carVel=0;
   G.phase='preparing';
-  var w0=WPS[0],w1=WPS[1];
-  spawnCar(G.me.color,w0.x,w0.z);
-  var dx=w1.x-w0.x,dz=w1.z-w0.z;
-  carYaw = Math.atan2(dx,dz);
+
+  var mySlot = G.isHost ? 0 : 1;
+  if (!G.isHost) {
+    var pArr = Array.from(G.peers.keys());
+    var myIdx = pArr.indexOf(G.me.id);
+    if (myIdx >= 0) mySlot = myIdx + 1;
+  }
+
+  var grid = getGridPos(mySlot);
+  spawnCar(G.me.color, grid.pos.x, grid.pos.z);
+  carYaw = grid.yaw;
   if(carM) carM.rotation.y = carYaw;
 }
 
@@ -1166,11 +1185,16 @@ function setupMenu(){
   });
 
   var iceConfig = {
+    debug: 1,
     config: {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' }
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun3.l.google.com:19302' },
+        { urls: 'stun:stun4.l.google.com:19302' },
+        { urls: 'stun:stun.services.mozilla.com' },
+        { urls: 'stun:global.stun.twilio.com:3478' }
       ]
     }
   };
@@ -1203,7 +1227,14 @@ function setupMenu(){
           rmRemote(conn.peer);G.peers.delete(conn.peer);updLobby();
         });
       });
-      G.myPeer.on('error',function(e){toast('❌ PeerJS: '+(e.type||e.message||e));});
+      G.myPeer.on('error',function(e){
+        if(e.type==='unavailable-id'||e.type==='id-taken'){
+          // Retry with new code
+          code='HCMC'+Math.floor(1000+Math.random()*9000);
+          G.roomCode=code;G.me.id=code;
+          var rc=eid('rc');if(rc)rc.textContent=code;
+        }
+      });
     }catch(e){startSolo();}
   });
 
@@ -1222,8 +1253,8 @@ function setupMenu(){
 
     var joinTimer = setTimeout(function(){
       if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
-      toast('⚠️ Chưa tìm thấy phòng '+code+'. Kiểm tra Host đã bấm "Tạo Phòng" chưa!');
-    }, 6500);
+      toast('⚠️ Lỗi kết nối: Chưa tìm thấy phòng '+code+'. Kiểm tra Host đã bấm "Tạo Phòng" chưa!');
+    }, 7500);
 
     if(typeof Peer === 'undefined'){
       clearTimeout(joinTimer);
@@ -1235,31 +1266,44 @@ function setupMenu(){
       G.myPeer=new Peer(iceConfig);
       G.myPeer.on('open',function(myId){
         G.me.id=myId;
-        var conn=G.myPeer.connect(code,{reliable:true});
-        G.conns=[conn];
+        
+        function tryConnect(attempt){
+          var conn=G.myPeer.connect(code,{reliable:false});
+          G.conns=[conn];
 
-        conn.on('open',function(){
-          clearTimeout(joinTimer);
-          if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
-          conn.send({type:'JOIN',id:myId,name:G.me.name,color:G.me.color});
-          var rc=eid('rc');if(rc)rc.textContent=code;
-          updLobby();hide('MS');show('LB');
-          toast('✅ Đã vào phòng '+code+'!');
-        });
+          conn.on('open',function(){
+            clearTimeout(joinTimer);
+            if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
+            conn.send({type:'JOIN',id:myId,name:G.me.name,color:G.me.color});
+            var rc=eid('rc');if(rc)rc.textContent=code;
+            updLobby();hide('MS');show('LB');
+            toast('✅ Đã vào phòng '+code+'!');
+          });
 
-        conn.on('data',function(d){onMsg(conn,d);});
-        conn.on('close',function(){toast('🔌 Mất kết nối phòng');});
-        conn.on('error',function(e){
-          clearTimeout(joinTimer);
-          if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
-          toast('❌ Lỗi kết nối: '+(e.type||e));
-        });
+          conn.on('data',function(d){onMsg(conn,d);});
+          conn.on('close',function(){toast('🔌 Mất kết nối phòng');});
+          conn.on('error',function(e){
+            if(attempt<3 && (e.type==='negotiation-failed'||e.type==='connection-closed')){
+              setTimeout(function(){ tryConnect(attempt+1); }, 600);
+            } else {
+              clearTimeout(joinTimer);
+              if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
+              toast('❌ Không kết nối được: '+(e.type||'Lỗi mạng'));
+            }
+          });
+        }
+
+        tryConnect(1);
       });
 
       G.myPeer.on('error',function(e){
         clearTimeout(joinTimer);
         if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
-        toast('❌ Không tìm thấy mã phòng: '+code);
+        if(e.type==='peer-unavailable'||e.type==='negotiation-failed'){
+          toast('⚠️ Không tìm thấy phòng '+code+'. Đảm bảo Host đã bấm Tạo Phòng!');
+        } else {
+          toast('❌ Lỗi PeerJS: '+(e.type||e));
+        }
       });
     }catch(e){
       clearTimeout(joinTimer);
