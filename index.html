@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>🏎️ HCMC Street Racing – Bản đồ Thực Quận 1 TP.HCM</title>
+<meta name="description" content="Game đua xe 3D multiplayer bản đồ thực Google Maps TP.HCM Quận 1, tối đa 5 người.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --or:#ff4500;--cy:#00e5ff;--gd:#ffd700;
+  --dk:#04080d;--gl:rgba(255,255,255,.07);--gb:rgba(255,255,255,.13);
+  --fr:'Orbitron',monospace;--fu:'Inter',sans-serif;
+}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:var(--fu);color:#fff}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;z-index:100;transition:opacity .3s,transform .3s}
+.scr.off{opacity:0;pointer-events:none;transform:scale(.97)}
+
+/* LOADING */
+#LS{background:radial-gradient(ellipse at 50% 40%,#0b1e34,#000);gap:1.5rem}
+.ll{font-family:var(--fr);font-size:clamp(2rem,6vw,3.8rem);font-weight:900;
+  background:linear-gradient(135deg,var(--or),var(--cy));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 40px rgba(255,69,0,.5));letter-spacing:.07em;text-align:center}
+.ls{color:rgba(255,255,255,.45);font-size:.8rem;letter-spacing:.4em;text-transform:uppercase}
+.lbw{width:280px;height:4px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+#lb{height:100%;width:0%;background:linear-gradient(90deg,var(--or),var(--cy));
+  border-radius:4px;transition:width .2s ease;box-shadow:0 0 12px var(--cy)}
+#lt{color:rgba(255,255,255,.5);font-size:.78rem;letter-spacing:.08em;font-weight:600}
+#errMsg{color:#ff4444;font-size:.8rem;max-width:80%;text-align:center;display:none;margin-top:1rem;background:rgba(255,0,0,.15);padding:.8rem;border-radius:8px;border:1px solid rgba(255,0,0,.3)}
+
+/* MENU */
+#MS{background:radial-gradient(ellipse at 50% 0%,rgba(255,69,0,.17),transparent 52%),
+    radial-gradient(ellipse at 50% 100%,rgba(0,229,255,.1),transparent 52%),var(--dk)}
+.mlogo{font-family:var(--fr);font-size:clamp(1.8rem,4.5vw,3.4rem);font-weight:900;
+  background:linear-gradient(135deg,var(--or) 30%,var(--cy));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 45px rgba(255,69,0,.4));text-align:center;margin-bottom:.2rem}
+.mtag{color:rgba(255,255,255,.38);font-size:.72rem;letter-spacing:.42em;text-transform:uppercase;margin-bottom:2.2rem}
+.mc{background:var(--gl);backdrop-filter:blur(22px);border:1px solid var(--gb);
+  border-radius:20px;padding:1.7rem;width:min(415px,92vw);display:flex;flex-direction:column;gap:.8rem}
+.sl{font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-top:.2rem}
+.mi{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.13);border-radius:9px;
+  padding:.68rem .95rem;color:#fff;font-family:var(--fu);font-size:.93rem;width:100%;outline:none;transition:border-color .25s}
+.mi:focus{border-color:var(--cy)}
+.mi::placeholder{color:rgba(255,255,255,.25)}
+.div{height:1px;background:rgba(255,255,255,.08);margin:.1rem 0}
+.btn{padding:.8rem 1.2rem;border-radius:10px;border:none;font-family:var(--fr);font-size:.76rem;
+  font-weight:700;letter-spacing:.09em;cursor:pointer;transition:all .18s;text-transform:uppercase;width:100%}
+.bp{background:linear-gradient(135deg,var(--or),#ff8800);color:#fff;box-shadow:0 4px 20px rgba(255,69,0,.38)}
+.bp:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,69,0,.6)}
+.bs{background:linear-gradient(135deg,rgba(0,229,255,.14),rgba(0,229,255,.04));
+  color:var(--cy);border:1px solid rgba(0,229,255,.26)}
+.bs:hover{transform:translateY(-2px);background:rgba(0,229,255,.12)}
+.btn:active{transform:translateY(0)!important}
+.cr{display:flex;gap:.4rem;flex-wrap:wrap}
+.cd{width:29px;height:29px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .18s}
+.cd.on,.cd:hover{border-color:#fff;transform:scale(1.2)}
+.r2{display:flex;gap:.55rem}
+.r2 .btn,.r2 .mi{flex:1}
+
+/* LOBBY */
+#LB{background:rgba(0,0,0,.86);backdrop-filter:blur(10px)}
+.lbc{background:var(--gl);border:1px solid var(--gb);border-radius:20px;
+  padding:1.9rem;width:min(395px,92vw);display:flex;flex-direction:column;gap:.9rem;align-items:center}
+.rclb{font-size:.62rem;letter-spacing:.28em;color:rgba(255,255,255,.38);text-transform:uppercase}
+.rcc{font-family:var(--fr);font-size:2.3rem;font-weight:900;color:var(--cy);
+  letter-spacing:.33em;text-shadow:0 0 22px var(--cy)}
+.rch{font-size:.7rem;color:rgba(255,255,255,.3);text-align:center}
+.pl{width:100%;display:flex;flex-direction:column;gap:.4rem}
+.pi{display:flex;align-items:center;gap:.65rem;padding:.52rem .85rem;background:rgba(0,0,0,.28);border-radius:7px;font-size:.86rem}
+.pd{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.pb{margin-left:auto;font-size:.62rem;color:var(--gd);background:rgba(255,215,0,.1);
+  border:1px solid rgba(255,215,0,.22);border-radius:20px;padding:.12rem .5rem}
+.lst{color:rgba(255,255,255,.42);font-size:.8rem;text-align:center}
+.lb2{display:flex;gap:.55rem;width:100%}
+.lb2 .btn{flex:1}
+
+/* COUNTDOWN */
+#CD{pointer-events:none}
+#cdn{font-family:var(--fr);font-size:22vw;font-weight:900;color:var(--or);
+  text-shadow:0 0 80px var(--or),0 0 160px rgba(255,69,0,.3);animation:cp .85s ease-out}
+@keyframes cp{0%{transform:scale(2.2);opacity:0}65%{opacity:1}100%{transform:scale(1);opacity:1}}
+
+/* HUD */
+#HUD{pointer-events:none}
+#lpbar{position:absolute;top:1.3rem;left:50%;transform:translateX(-50%);
+  background:var(--gl);backdrop-filter:blur(10px);border:1px solid var(--gb);
+  border-radius:50px;padding:.42rem 1.7rem;display:flex;gap:1.3rem;align-items:center}
+#lpt{font-family:var(--fr);font-size:.92rem;font-weight:700}
+#tmr{font-family:var(--fr);font-size:.92rem;color:var(--cy)}
+#posbadge{font-family:var(--fr);font-size:.72rem;color:var(--gd);
+  background:rgba(255,215,0,.09);border:1px solid rgba(255,215,0,.22);border-radius:20px;padding:.16rem .6rem}
+#sc{position:absolute;bottom:1.8rem;right:1.8rem}
+#nw{position:absolute;bottom:2.1rem;right:152px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#nb{width:6px;height:72px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;position:relative}
+#nf{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,var(--or),#ffaa00);border-radius:3px;height:100%;transition:height .08s}
+#nl{font-family:var(--fr);font-size:.48rem;color:rgba(255,140,0,.8);letter-spacing:.08em}
+#mm{position:absolute;bottom:1.8rem;left:1.8rem;border-radius:11px;
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 4px 22px rgba(0,0,0,.5)}
+#cpf{position:absolute;inset:0;background:rgba(0,229,255,.07);opacity:0;transition:opacity .22s}
+#cpf.on{opacity:1}
+#sf{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:var(--fr);font-size:5vw;font-weight:900;color:var(--or);
+  text-shadow:0 0 40px var(--or);opacity:0;pointer-events:none;text-align:center}
+#sf.on{animation:fp .7s ease-out forwards}
+@keyframes fp{0%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+#ch{position:absolute;bottom:.8rem;left:50%;transform:translateX(-50%);
+  display:flex;gap:.8rem;color:rgba(255,255,255,.42);font-size:.62rem}
+.kk{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+  border-radius:3px;padding:.12rem .38rem;font-family:var(--fr);font-size:.58rem}
+#rsh{position:absolute;top:50%;left:50%;transform:translate(-50%,60px);
+  background:rgba(0,0,0,.78);border-radius:10px;padding:.7rem 1.5rem;
+  font-family:var(--fr);font-size:.85rem;color:rgba(255,255,255,.65);text-align:center;display:none}
+.plbl{position:absolute;transform:translateX(-50%) translateY(-100%);
+  background:rgba(0,0,0,.72);backdrop-filter:blur(3px);border-radius:3px;
+  padding:1px 6px;font-size:.65rem;font-weight:600;white-space:nowrap;pointer-events:none;z-index:55}
+#locTag{position:absolute;top:1.4rem;left:1.8rem;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.18);border-radius:30px;padding:.4rem 1.1rem;
+  font-family:var(--fr);font-size:.72rem;color:var(--cy);display:flex;align-items:center;gap:.5rem}
+
+/* RESULTS */
+#RS{background:rgba(0,0,0,.9);backdrop-filter:blur(18px)}
+.rc2{background:var(--gl);border:1px solid var(--gb);border-radius:20px;
+  padding:1.9rem;width:min(430px,92vw);display:flex;flex-direction:column;gap:.9rem;align-items:center}
+.rt{font-family:var(--fr);font-size:1.35rem;font-weight:900;color:var(--gd);text-shadow:0 0 22px var(--gd)}
+.pr{width:100%;display:flex;align-items:center;gap:.8rem;padding:.65rem .9rem;
+  border-radius:9px;background:rgba(0,0,0,.26)}
+.prk{font-family:var(--fr);font-size:1.1rem;font-weight:900;width:2rem;text-align:center}
+.rk1{color:var(--gd)}.rk2{color:#c0c0c0}.rk3{color:#cd7f32}
+.prn{flex:1;font-weight:600;font-size:.88rem}
+.prt{color:rgba(255,255,255,.42);font-size:.8rem;font-family:var(--fr)}
+.rb2{display:flex;gap:.55rem;width:100%}
+.rb2 .btn{flex:1}
+
+/* TOAST */
+#toast{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%) translateY(-14px);
+  background:rgba(8,14,22,.9);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);
+  border-radius:50px;padding:.5rem 1.3rem;font-size:.8rem;font-weight:600;
+  opacity:0;transition:all .28s;z-index:300;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* TOUCH */
+#tc{position:fixed;bottom:0;left:0;right:0;height:195px;z-index:60;pointer-events:none;display:none}
+@media(max-width:768px){#tc{display:block;pointer-events:auto}#ch{display:none}}
+.tb{position:absolute;width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.1);
+  border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;
+  font-size:1.35rem;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#tU{bottom:106px;left:50%;transform:translateX(-50%)}
+#tD{bottom:26px;left:50%;transform:translateX(-50%)}
+#tL{bottom:66px;left:calc(50% - 86px);transform:translateX(-50%)}
+#tR{bottom:66px;left:calc(50% + 86px);transform:translateX(-50%)}
+#tB{bottom:106px;right:1.4rem}
+#tN{bottom:26px;right:1.4rem;border-color:rgba(255,100,0,.4);background:rgba(255,69,0,.15)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- LOADING -->
+<div class="scr" id="LS">
+  <div class="ll">🏎️ HCMC RACING</div>
+  <div class="ls">TP. Hồ Chí Minh · Bản Đồ Thực Quận 1</div>
+  <div class="lbw"><div id="lb"></div></div>
+  <div id="lt">Đang tải bản đồ vệ tinh Google Maps...</div>
+  <div id="errMsg"></div>
+</div>
+
+<!-- MENU -->
+<div class="scr off" id="MS">
+  <div class="mlogo">🏎️ HCMC RACING</div>
+  <div class="mtag">Bản Đồ Thực Quận 1 · Tối Đa 5 Người</div>
+  <div class="mc">
+    <div class="sl">Tên tay đua</div>
+    <input class="mi" id="ni" type="text" placeholder="Nhập tên..." maxlength="16">
+    <div class="sl">Màu xe</div>
+    <div class="cr" id="cr">
+      <div class="cd on" data-c="#ff2222" style="background:#ff2222"></div>
+      <div class="cd" data-c="#2288ff" style="background:#2288ff"></div>
+      <div class="cd" data-c="#22ff77" style="background:#22ff77"></div>
+      <div class="cd" data-c="#ffcc00" style="background:#ffcc00"></div>
+      <div class="cd" data-c="#ff55cc" style="background:#ff55cc"></div>
+      <div class="cd" data-c="#ff9900" style="background:#ff9900"></div>
+      <div class="cd" data-c="#00ccff" style="background:#00ccff"></div>
+      <div class="cd" data-c="#eeeeee" style="background:#eeeeee"></div>
+    </div>
+    <div class="div"></div>
+    <button class="btn bp" id="bH">🚀 Tạo Phòng Đua</button>
+    <div class="sl">Tham gia phòng</div>
+    <div class="r2">
+      <input class="mi" id="ci" type="text" placeholder="Mã phòng..." maxlength="8"
+        style="text-transform:uppercase;letter-spacing:.22em">
+      <button class="btn bs" id="bJ" style="width:auto;padding:.68rem 1rem;flex-shrink:0">Vào →</button>
+    </div>
+    <div class="div"></div>
+    <button class="btn bs" id="bS" style="opacity:.68;font-size:.7rem">🤖 Chơi Offline (1 người)</button>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div class="scr off" id="LB">
+  <div class="lbc">
+    <div style="font-family:var(--fr);font-size:1.1rem;font-weight:900">🏁 Phòng Đua</div>
+    <div>
+      <div class="rclb">Mã phòng – chia sẻ cho bạn bè</div>
+      <div class="rcc" id="rc">------</div>
+      <div class="rch">Bạn bè nhập mã này để tham gia</div>
+    </div>
+    <div class="pl" id="plist"></div>
+    <div class="lst" id="lst">Đang chờ... (1/5)</div>
+    <div class="lb2">
+      <button class="btn bp" id="bStart" style="display:none">▶ Bắt Đầu</button>
+      <button class="btn bs" id="bLeave">← Rời phòng</button>
+    </div>
+  </div>
+</div>
+
+<!-- COUNTDOWN -->
+<div class="scr off" id="CD"><div id="cdn">3</div></div>
+
+<!-- HUD -->
+<div class="scr off" id="HUD">
+  <div id="locTag">📍 <span>Bến Thành · Nguyễn Huệ</span></div>
+  <div id="cpf"></div>
+  <div id="lpbar">
+    <div id="lpt">LAP 1/3</div>
+    <div id="tmr">00:00.0</div>
+    <div id="posbadge">P1</div>
+  </div>
+  <canvas id="mm" width="158" height="158"></canvas>
+  <canvas id="sc" width="146" height="146"></canvas>
+  <div id="nw"><div id="nb"><div id="nf"></div></div><div id="nl">NOS</div></div>
+  <div id="sf"></div>
+  <div id="rsh">Nhấn <b>R</b> để hồi sinh</div>
+  <div id="ch">
+    <span><span class="kk">W/↑</span> Gas</span>
+    <span><span class="kk">S/↓</span> Phanh</span>
+    <span><span class="kk">A/D</span> Lái</span>
+    <span><span class="kk">Space</span> Handbrake</span>
+    <span><span class="kk">Shift</span> Nitro🔥</span>
+    <span><span class="kk">C</span> Camera</span>
+    <span><span class="kk">R</span> Hồi sinh</span>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="scr off" id="RS">
+  <div class="rc2">
+    <div class="rt">🏆 Kết Quả Đua</div>
+    <div id="pod" style="width:100%;display:flex;flex-direction:column;gap:.42rem"></div>
+    <div class="rb2">
+      <button class="btn bp" id="bAg">🔄 Đua Lại</button>
+      <button class="btn bs" id="bMn">← Menu</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- TOUCH -->
+<div id="tc">
+  <div class="tb" id="tU">▲</div>
+  <div class="tb" id="tL">◀</div>
+  <div class="tb" id="tR">▶</div>
+  <div class="tb" id="tD">▼</div>
+  <div class="tb" id="tB">⚡</div>
+  <div class="tb" id="tN">🔥</div>
+</div>
+
+<!-- ═══ LOCAL LIBRARIES ═══ -->
+<script src="lib/three.min.js"></script>
+<script src="lib/cannon.min.js"></script>
+<script src="lib/peerjs.min.js"></script>
+
+<script>
+function showError(msg) {
+  var e = document.getElementById('errMsg');
+  if (e) {
+    e.style.display = 'block';
+    e.innerHTML = '<b>Lỗi tải game:</b> ' + msg;
+  }
+}
+
+window.onerror = function(msg, url, line) {
+  showError(msg + ' (dòng ' + line + ')');
+};
+
+/* ═══════════════════════════════════════════════════════
+   COORDINATE CONVERSION: Real Lat/Lng -> 3D Meter Coords
+   Center: Ben Thanh Roundabout (10.7720° N, 106.6981° E)
+═══════════════════════════════════════════════════════ */
+var CENTER_LAT = 10.7720;
+var CENTER_LNG = 106.6981;
+var EARTH_R = 6378137; // Earth radius in meters
+
+function ll2x(lat, lng) {
+  return EARTH_R * (lng * Math.PI / 180) - EARTH_R * (CENTER_LNG * Math.PI / 180);
+}
+function ll2z(lat, lng) {
+  var cy = EARTH_R * Math.log(Math.tan(Math.PI/4 + CENTER_LAT * Math.PI / 360));
+  var y = EARTH_R * Math.log(Math.tan(Math.PI/4 + lat * Math.PI / 360));
+  return -(y - cy); // Z goes South
+}
+
+/* ── REAL HCMC DISTRICT 1 ICONIC STREET WAYPOINTS ── */
+var REAL_WPS = [
+  {lat:10.7720, lng:106.6981, n:'Chợ Bến Thành (S/F)'},
+  {lat:10.7735, lng:106.7005, n:'Đường Lê Lợi'},
+  {lat:10.7748, lng:106.7042, n:'Phố Đi Bộ Nguyễn Huệ'},
+  {lat:10.7725, lng:106.7058, n:'Bến Bạch Đằng / Sông Sài Gòn'},
+  {lat:10.7705, lng:106.7038, n:'Đường Hàm Nghi'},
+  {lat:10.7716, lng:106.7044, n:'Tháp Bitexco Financial'},
+  {lat:10.7770, lng:106.7020, n:'Phố Đồng Khởi / Nhà Hát TP'},
+  {lat:10.7798, lng:106.6990, n:'Nhà Thờ Đức Bà Sài Gòn'},
+  {lat:10.7826, lng:106.6959, n:'Hồ Con Rùa (Công Trường Quốc Tế)'},
+  {lat:10.7770, lng:106.6953, n:'Dinh Độc Lập'},
+  {lat:10.7755, lng:106.6970, n:'Đường Nam Kỳ Khởi Nghĩa'},
+  {lat:10.7720, lng:106.6981, n:'Về Chợ Bến Thành'}
+];
+
+var WPS = REAL_WPS.map(function(w){
+  return {x: ll2x(w.lat, w.lng), z: ll2z(w.lat, w.lng), n: w.n};
+});
+
+/* ── GAME STATE ── */
+var G = {
+  phase:'loading',
+  isHost:false, myPeer:null, conns:[],
+  me:{id:null,name:'Tay Đua',color:'#ff2222'},
+  peers:new Map(),
+  lap:0, nextCP:0, nitro:100, speed:0,
+  camMode:0, raceStart:0, finished:false,
+  stuckT:0, LAPS:3, MAX:5, SYNC:50, CPR:35,
+};
+
+/* ═══════════════════════════════════════════════════════
+   THREE.JS SCENE
+═══════════════════════════════════════════════════════ */
+var canvas = document.getElementById('cv');
+var renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+var scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0xa8d4f0, 0.0004);
+
+var cam = new THREE.PerspectiveCamera(65, window.innerWidth/window.innerHeight, 0.5, 3500);
+cam.position.set(0, 18, -22);
+
+// Lighting
+scene.add(new THREE.AmbientLight(0xffe0b0, 0.6));
+
+var sun = new THREE.DirectionalLight(0xfff4d0, 1.6);
+sun.position.set(300, 500, 300);
+sun.castShadow = true;
+sun.shadow.mapSize.width = sun.shadow.mapSize.height = 1024;
+sun.shadow.camera.left = sun.shadow.camera.bottom = -600;
+sun.shadow.camera.right = sun.shadow.camera.top = 600;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 1600;
+scene.add(sun);
+scene.add(new THREE.HemisphereLight(0x87ceeb, 0x4a6b35, 0.45));
+
+// Sky
+var skyM = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  uniforms: {top:{value:new THREE.Color(0x1870c0)}, bot:{value:new THREE.Color(0xd2eaff)}},
+  vertexShader: 'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'uniform vec3 top,bot;varying vec3 vP;void main(){float t=clamp((normalize(vP).y+.1)/1.1,0.,1.);gl_FragColor=vec4(mix(bot,top,t),1.);}'
+});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(1800,16,10), skyM));
+
+window.addEventListener('resize', function(){
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  cam.aspect = window.innerWidth/window.innerHeight;
+  cam.updateProjectionMatrix();
+});
+
+/* ═══════════════════════════════════════════════════════
+   CANNON.JS PHYSICS
+═══════════════════════════════════════════════════════ */
+var world = new CANNON.World();
+world.gravity.set(0, -18, 0);
+
+var gBody = new CANNON.Body({mass:0});
+gBody.addShape(new CANNON.Plane());
+gBody.quaternion.setFromEuler(-Math.PI/2, 0, 0);
+world.addBody(gBody);
+
+/* ═══════════════════════════════════════════════════════
+   CAR MESH FACTORY
+═══════════════════════════════════════════════════════ */
+function mkCar(color, isLocal) {
+  var g = new THREE.Group();
+  var c = new THREE.Color(color);
+
+  var bM = new THREE.MeshStandardMaterial({color:c.clone(), metalness:.7, roughness:.28});
+  var cM = new THREE.MeshStandardMaterial({color:c.clone().multiplyScalar(.62), metalness:.5, roughness:.24});
+  var glM = new THREE.MeshStandardMaterial({color:0x0d1a2a, metalness:.95, roughness:.06, transparent:true, opacity:.78});
+  var tlM = new THREE.MeshStandardMaterial({color:0xff2200, emissive:0xff2200, emissiveIntensity:2.2});
+  var hlM = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffffff, emissiveIntensity:3});
+  var spM = new THREE.MeshStandardMaterial({color:c.clone().multiplyScalar(.38), metalness:.6, roughness:.3});
+
+  var body = new THREE.Mesh(new THREE.BoxGeometry(2,.58,4.2), bM);
+  body.position.y=.29; body.castShadow=body.receiveShadow=true; g.add(body);
+
+  var cabin = new THREE.Mesh(new THREE.BoxGeometry(1.7,.5,2.25), cM);
+  cabin.position.set(0,.83,-.18); cabin.castShadow=true; g.add(cabin);
+
+  [[.92,-.28],[-1.26,.28]].forEach(function(p){
+    var w=new THREE.Mesh(new THREE.BoxGeometry(1.62,.36,.06),glM);
+    w.position.set(0,.83,p[0]); w.rotation.x=p[1]; g.add(w);
+  });
+
+  var sp=new THREE.Mesh(new THREE.BoxGeometry(2.1,.07,.48),spM);
+  sp.position.set(0,.94,-2.22); g.add(sp);
+  [-1,1].forEach(function(x){
+    var l=new THREE.Mesh(new THREE.BoxGeometry(.06,.38,.48),spM);
+    l.position.set(x*.94,.74,-2.22); g.add(l);
+  });
+
+  [-0.7,0.7].forEach(function(x){
+    var hl=new THREE.Mesh(new THREE.BoxGeometry(.3,.13,.05),hlM); hl.position.set(x,.2,2.13); g.add(hl);
+    var tl=new THREE.Mesh(new THREE.BoxGeometry(.3,.11,.05),tlM); tl.position.set(x,.2,-2.13); g.add(tl);
+  });
+
+  if(isLocal){
+    var spot=new THREE.SpotLight(0xffffff,3.5,65,Math.PI/8,.55);
+    spot.position.set(0,.5,2); spot.target.position.set(0,-3,28); g.add(spot); g.add(spot.target);
+  }
+
+  g._sg=[]; g._spin=[];
+  var tireM=new THREE.MeshStandardMaterial({color:0x111111,roughness:.95});
+  var rimM=new THREE.MeshStandardMaterial({color:0xcccccc,metalness:.88,roughness:.12});
+
+  [[-1.07,-.17,1.48,true],[1.07,-.17,1.48,true],[-1.07,-.17,-1.48,false],[1.07,-.17,-1.48,false]]
+  .forEach(function(wp){
+    var wx=wp[0],wy=wp[1],wz=wp[2],fr=wp[3];
+    var sg=new THREE.Group(); sg.position.set(wx,wy,wz);
+    var sp2=new THREE.Group();
+    var tire=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.25,14),tireM);
+    tire.rotation.z=Math.PI/2; tire.castShadow=true;
+    var rim=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.26,8),rimM);
+    rim.rotation.z=Math.PI/2;
+    sp2.add(tire); sp2.add(rim); sg.add(sp2); g.add(sg);
+    if(fr) g._sg.push(sg);
+    g._spin.push(sp2);
+  });
+
+  return g;
+}
+
+var carM=null, cBody=null;
+function spawnCar(color, sx, sz) {
+  if(cBody){try{world.remove(cBody);}catch(e){}}
+  if(carM){scene.remove(carM);}
+
+  carM = mkCar(color, true);
+  carM.position.set(sx, 0.35, sz);
+  scene.add(carM);
+
+  cBody = new CANNON.Body({mass:720});
+  cBody.addShape(new CANNON.Box(new CANNON.Vec3(1,.32,2.1)));
+  cBody.position.set(sx, 0.35, sz);
+  world.addBody(cBody);
+}
+
+var remotes = new Map();
+function addRemote(id,name,color){
+  if(remotes.has(id)) return;
+  var m=mkCar(color,false); scene.add(m);
+  var l=document.createElement('div');
+  l.className='plbl'; l.textContent=name; l.style.color=color;
+  document.body.appendChild(l);
+  remotes.set(id,{m:m,l:l,p:new THREE.Vector3(),q:new THREE.Quaternion(),s:0});
+}
+function rmRemote(id){
+  var r=remotes.get(id); if(!r) return;
+  scene.remove(r.m); if(r.l) r.l.remove(); remotes.delete(id);
+}
+function setRemote(id,p,q,s){
+  var r=remotes.get(id); if(!r) return;
+  r.p.set(p.x,p.y,p.z); r.q.set(q.x,q.y,q.z,q.w); r.s=s||0;
+}
+
+/* ═══════════════════════════════════════════════════════
+   REAL DISTRICT 1 HCMC LANDMARKS & MAP GEOMETRY
+═══════════════════════════════════════════════════════ */
+var trackPts=[], cpMeshes=[];
+
+function buildDistrict1Map(){
+  // Grass Ground
+  var gMesh=new THREE.Mesh(
+    new THREE.PlaneGeometry(4500,4500),
+    new THREE.MeshStandardMaterial({color:0x344d25,roughness:.92})
+  );
+  gMesh.rotation.x=-Math.PI/2; gMesh.receiveShadow=true; scene.add(gMesh);
+
+  // 🏛️ 1. CHỢ BẾN THÀNH (Ben Thanh Market - Real Location 10.7720, 106.6981)
+  var pBT = {x: ll2x(10.7720, 106.6981), z: ll2z(10.7720, 106.6981)};
+  var bt = new THREE.Group();
+  // Main building body
+  var btb = new THREE.Mesh(new THREE.BoxGeometry(70,14,70),
+    new THREE.MeshStandardMaterial({color:0xddcc99,roughness:.85}));
+  btb.position.y=7; btb.castShadow=true; bt.add(btb);
+  // Red tile roof
+  var btr = new THREE.Mesh(new THREE.ConeGeometry(46,14,4),
+    new THREE.MeshStandardMaterial({color:0xcc4422,roughness:.75}));
+  btr.position.y=21; btr.rotation.y=Math.PI/4; btr.castShadow=true; bt.add(btr);
+  // Clock Tower (Tháp Đồng Hồ)
+  var tower = new THREE.Mesh(new THREE.BoxGeometry(16,36,16),
+    new THREE.MeshStandardMaterial({color:0xeeeedd,roughness:.8}));
+  tower.position.set(0,25,32); tower.castShadow=true; bt.add(tower);
+  var towerRoof = new THREE.Mesh(new THREE.ConeGeometry(12,12,4),
+    new THREE.MeshStandardMaterial({color:0xcc4422,roughness:.75}));
+  towerRoof.position.set(0,49,32); towerRoof.rotation.y=Math.PI/4; bt.add(towerRoof);
+  bt.position.set(pBT.x, 0, pBT.z);
+  scene.add(bt);
+
+  // 🏙️ 2. TÒA NHÀ BITEXCO FINANCIAL TOWER (Real Location 10.7716, 106.7044)
+  var pBit = {x: ll2x(10.7716, 106.7044), z: ll2z(10.7716, 106.7044)};
+  var bit = new THREE.Group();
+  var tw = new THREE.Mesh(new THREE.CylinderGeometry(8,14,220,12),
+    new THREE.MeshStandardMaterial({color:0x5588bb,metalness:.8,roughness:.2}));
+  tw.position.y=110; tw.castShadow=true; bit.add(tw);
+  // Helipad (Sân đáp trực thăng tầng 52)
+  var helipad = new THREE.Mesh(new THREE.CylinderGeometry(18,12,3,24),
+    new THREE.MeshStandardMaterial({color:0x7799cc,metalness:.8,roughness:.2}));
+  helipad.position.set(8,160,0); bit.add(helipad);
+  bit.position.set(pBit.x, 0, pBit.z);
+  scene.add(bit);
+
+  // ⛪ 3. NHÀ THỜ ĐỨC BÀ SÀI GÒN (Saigon Notre-Dame - Real Location 10.7798, 106.6990)
+  var pND = {x: ll2x(10.7798, 106.6990), z: ll2z(10.7798, 106.6990)};
+  var nd = new THREE.Group();
+  var ndBody = new THREE.Mesh(new THREE.BoxGeometry(26,22,50),
+    new THREE.MeshStandardMaterial({color:0xcc6644,roughness:.8})); // Red brick
+  ndBody.position.y=11; ndBody.castShadow=true; nd.add(ndBody);
+  // Twin spires (Hai tháp chuông)
+  [-7,7].forEach(function(x){
+    var sp1 = new THREE.Mesh(new THREE.BoxGeometry(7,36,8),
+      new THREE.MeshStandardMaterial({color:0xbb5533,roughness:.8}));
+    sp1.position.set(x,36,22); sp1.castShadow=true; nd.add(sp1);
+    var spTop = new THREE.Mesh(new THREE.ConeGeometry(5,24,4),
+      new THREE.MeshStandardMaterial({color:0x446655,metalness:.5,roughness:.6}));
+    spTop.position.set(x,66,22); spTop.rotation.y=Math.PI/4; spTop.castShadow=true; nd.add(spTop);
+  });
+  nd.position.set(pND.x, 0, pND.z);
+  scene.add(nd);
+
+  // 🏛️ 4. DINH ĐỘC LẬP (Independence Palace - Real Location 10.7770, 106.6953)
+  var pDinh = {x: ll2x(10.7770, 106.6953), z: ll2z(10.7770, 106.6953)};
+  var dinh = new THREE.Group();
+  var dinhBody = new THREE.Mesh(new THREE.BoxGeometry(90,16,45),
+    new THREE.MeshStandardMaterial({color:0xeeeeee,roughness:.7}));
+  dinhBody.position.y=8; dinhBody.castShadow=true; dinh.add(dinhBody);
+  // Front lawn oval (Thảm cỏ)
+  var lawn = new THREE.Mesh(new THREE.CylinderGeometry(35,35,1,32),
+    new THREE.MeshStandardMaterial({color:0x2d6b1d,roughness:.9}));
+  lawn.position.set(0,.5,45); dinh.add(lawn);
+  dinh.position.set(pDinh.x, 0, pDinh.z);
+  scene.add(dinh);
+
+  // 🐢 5. HỒ CON RÙA (Turtle Lake - Real Location 10.7826, 106.6959)
+  var pTurtle = {x: ll2x(10.7826, 106.6959), z: ll2z(10.7826, 106.6959)};
+  var turtle = new THREE.Group();
+  var pool = new THREE.Mesh(new THREE.CylinderGeometry(28,28,1.2,32),
+    new THREE.MeshStandardMaterial({color:0x2288cc,roughness:.2,metalness:.8}));
+  pool.position.y=.6; turtle.add(pool);
+  var monument = new THREE.Mesh(new THREE.CylinderGeometry(2,5,34,5),
+    new THREE.MeshStandardMaterial({color:0xbbbbbb,roughness:.8}));
+  monument.position.y=17; turtle.add(monument);
+  turtle.position.set(pTurtle.x, 0, pTurtle.z);
+  scene.add(turtle);
+
+  // 🏙️ District 1 City Buildings (Scatter around real blocks)
+  var bMats=[
+    new THREE.MeshStandardMaterial({color:0x778899,roughness:.75}),
+    new THREE.MeshStandardMaterial({color:0x999988,roughness:.85}),
+    new THREE.MeshStandardMaterial({color:0x889988,roughness:.80}),
+    new THREE.MeshStandardMaterial({color:0xaaaa99,roughness:.82})
+  ];
+
+  for(var i=0; i<70; i++){
+    var ang = (i/70)*Math.PI*2;
+    var rad = 180 + (i%7)*55;
+    var bx = Math.cos(ang)*rad, bz = Math.sin(ang)*rad;
+    // Skip landmark zones
+    if(Math.hypot(bx-pBT.x, bz-pBT.z)<60 || Math.hypot(bx-pBit.x, bz-pBit.z)<50 ||
+       Math.hypot(bx-pND.x, bz-pND.z)<50 || Math.hypot(bx-pDinh.x, bz-pDinh.z)<60) continue;
+    var bw=16+Math.random()*20, bd=16+Math.random()*20, bh=10+Math.random()*40;
+    var mat=bMats[i%bMats.length];
+    var mesh=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),mat);
+    mesh.position.set(bx,bh/2,bz);
+    mesh.castShadow=mesh.receiveShadow=true; scene.add(mesh);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   REAL DISTRICT 1 STREETS CIRCUIT
+═══════════════════════════════════════════════════════ */
+function buildTrack(){
+  trackPts = WPS.map(function(w){ return new THREE.Vector3(w.x, 0.05, w.z); });
+  trackPts.push(trackPts[0].clone());
+
+  var curve = new THREE.CatmullRomCurve3(trackPts, false, 'catmullrom', 0.5);
+  var cPts = curve.getPoints(350);
+
+  // Real Asphalt Surface
+  var roadMat = new THREE.MeshStandardMaterial({color: 0x222222, roughness: 0.92});
+  for(var r = 0; r < cPts.length - 1; r++){
+    var p1 = cPts[r], p2 = cPts[r+1];
+    var dx = p2.x - p1.x, dz = p2.z - p1.z;
+    var len = Math.sqrt(dx*dx + dz*dz);
+    if(len < 0.1) continue;
+    var seg = new THREE.Mesh(new THREE.PlaneGeometry(20, len + 0.4), roadMat);
+    seg.position.set((p1.x + p2.x)/2, 0.02, (p1.z + p2.z)/2);
+    seg.rotation.x = -Math.PI / 2;
+    seg.rotation.z = -Math.atan2(dx, dz);
+    seg.receiveShadow = true;
+    scene.add(seg);
+  }
+
+  // Lane Dashes
+  var dashM = new THREE.MeshBasicMaterial({color: 0xffffff});
+  for(var i=0; i<cPts.length; i+=7){
+    var m = new THREE.Mesh(new THREE.BoxGeometry(.16, .07, 2), dashM);
+    m.position.copy(cPts[i]); m.position.y = .07;
+    if(i+1 < cPts.length){
+      var d = new THREE.Vector3().subVectors(cPts[i+1], cPts[i]).normalize();
+      m.rotation.y = Math.atan2(d.x, d.z);
+    }
+    scene.add(m);
+  }
+
+  // Kerbs (Red & White)
+  var redK = new THREE.MeshStandardMaterial({color: 0xdd2222, roughness: .8});
+  var whtK = new THREE.MeshStandardMaterial({color: 0xeeeeee, roughness: .8});
+  for(var k=0; k<cPts.length; k+=4){
+    var pt = cPts[k];
+    var dir = k+1<cPts.length ? new THREE.Vector3().subVectors(cPts[k+1], cPts[k]).normalize() : new THREE.Vector3(0,0,1);
+    var perp = new THREE.Vector3(-dir.z, 0, dir.x);
+    var km = Math.floor(k/4)%2===0 ? redK : whtK;
+    [10.2, -10.2].forEach(function(o){
+      var kk = new THREE.Mesh(new THREE.BoxGeometry(.6, .12, 2.1), km);
+      kk.position.copy(pt).addScaledVector(perp, o); kk.position.y = .06;
+      kk.rotation.y = Math.atan2(dir.x, dir.z); scene.add(kk);
+    });
+  }
+
+  // Start / Finish Line at Ben Thanh Roundabout
+  var sfM = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffffff, emissiveIntensity:.4});
+  var sfLine = new THREE.Mesh(new THREE.BoxGeometry(24, .08, .8), sfM);
+  sfLine.position.copy(trackPts[0]); sfLine.position.y = .07;
+  var d0 = new THREE.Vector3().subVectors(trackPts[1], trackPts[0]).normalize();
+  sfLine.rotation.y = Math.atan2(d0.x, d0.z) + Math.PI/2;
+  scene.add(sfLine);
+
+  buildDecorations(cPts);
+}
+
+function buildDecorations(pts){
+  var poleM = new THREE.MeshStandardMaterial({color:0x888888, metalness:.8, roughness:.3});
+  var lampM = new THREE.MeshStandardMaterial({color:0xffffaa, emissive:0xffffaa, emissiveIntensity:2.8});
+
+  for(var i=0; i<pts.length; i+=22){
+    var pt = pts[i];
+    var dir = i+1<pts.length ? new THREE.Vector3().subVectors(pts[i+1], pts[i]).normalize() : new THREE.Vector3(0,0,1);
+    var perp = new THREE.Vector3(-dir.z, 0, dir.x);
+    var pg = new THREE.Group();
+    var pole = new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, 7.5), poleM);
+    pole.position.y = 3.75; pole.castShadow = true; pg.add(pole);
+    var arm = new THREE.Mesh(new THREE.BoxGeometry(1.8, .08, .08), poleM);
+    arm.position.set(.9, 7.8, 0); pg.add(arm);
+    var lamp = new THREE.Mesh(new THREE.SphereGeometry(.25, 8, 8), lampM);
+    lamp.position.set(1.8, 7.7, 0); pg.add(lamp);
+    var pl = new THREE.PointLight(0xffffaa, .9, 30); pl.position.copy(lamp.position); pg.add(pl);
+    pg.position.copy(pt).addScaledVector(perp, 14);
+    scene.add(pg);
+  }
+
+  // Palm Trees on Nguyễn Huệ Street
+  var trM = new THREE.MeshStandardMaterial({color:0x5c3c1a});
+  var lfM = new THREE.MeshStandardMaterial({color:0x2a6b1a});
+  for(var t=0; t<80; t++){
+    var ang = Math.random()*Math.PI*2, dist = 30 + Math.random()*450;
+    var tg = new THREE.Group();
+    var tr = new THREE.Mesh(new THREE.CylinderGeometry(.2, .3, 4.5), trM);
+    tr.position.y = 2.25; tr.castShadow = true; tg.add(tr);
+    var lf = new THREE.Mesh(new THREE.ConeGeometry(2.8, 3.8, 7), lfM);
+    lf.position.y = 5.2; lf.castShadow = true; tg.add(lf);
+    tg.position.set(Math.cos(ang)*dist, 0, Math.sin(ang)*dist);
+    scene.add(tg);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   CHECKPOINTS
+═══════════════════════════════════════════════════════ */
+function buildCPs(){
+  cpMeshes=[];
+  var aM=new THREE.MeshStandardMaterial({color:0x00e5ff,emissive:0x00e5ff,emissiveIntensity:.4,transparent:true,opacity:.75});
+  WPS.forEach(function(w,i){
+    var arch=new THREE.Mesh(new THREE.TorusGeometry(10,.45,8,22,Math.PI),aM.clone());
+    arch.position.set(w.x,9.5,w.z); arch.rotation.x=Math.PI/2;
+    scene.add(arch);
+    cpMeshes.push({pos:new THREE.Vector3(w.x,1,w.z),mesh:arch,i:i});
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   REAL SATELLITE MAP TILES (Google Maps / Esri World Imagery)
+═══════════════════════════════════════════════════════ */
+function loadTilesBG(){
+  var Z=16, LAT=10.7720, LNG=106.6981; // Ben Thanh center
+  var n=1<<Z;
+  var tx=Math.floor((LNG+180)/360*n);
+  var ty=Math.floor((1-Math.log(Math.tan(LAT*Math.PI/180)+1/Math.cos(LAT*Math.PI/180))/Math.PI)/2*n);
+  var mpt=(2*Math.PI*EARTH_R)/n;
+  var loader=new THREE.TextureLoader();
+  var cx=EARTH_R*(LNG*Math.PI/180);
+  var cy=EARTH_R*Math.log(Math.tan(Math.PI/4+LAT*Math.PI/360));
+
+  for(var dy=-2; dy<=2; dy++) for(var dx=-2; dx<=2; dx++){
+    (function(ddx,ddy){
+      var url='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+Z+'/'+(ty+ddy)+'/'+(tx+ddx);
+      loader.load(url, function(tex){
+        var tileCX=EARTH_R*((tx+ddx+.5)/n*2*Math.PI-Math.PI)-cx;
+        var tileCY=-(EARTH_R*(Math.PI-((ty+ddy+.5)/n*2*Math.PI))-cy);
+        var m=new THREE.Mesh(new THREE.PlaneGeometry(mpt,mpt),
+          new THREE.MeshBasicMaterial({map:tex, depthWrite:false}));
+        m.rotation.x=-Math.PI/2; m.position.set(tileCX, .008, tileCY); m.renderOrder=-1;
+        scene.add(m);
+      }, undefined, function(){});
+    })(dx,dy);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   INPUT
+═══════════════════════════════════════════════════════ */
+var K={};
+window.addEventListener('keydown',function(e){
+  K[e.code]=true;
+  if(e.key) K[e.key]=true;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].indexOf(e.code)>=0 || ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].indexOf(e.key)>=0) e.preventDefault();
+  if((e.code==='KeyC'||e.key==='c'||e.key==='C')&&G.phase==='racing') G.camMode=(G.camMode+1)%3;
+  if((e.code==='KeyR'||e.key==='r'||e.key==='R')&&G.phase==='racing') respawn();
+});
+window.addEventListener('keyup',function(e){
+  K[e.code]=false;
+  if(e.key) K[e.key]=false;
+});
+
+function setupTouch(){
+  var m={tU:'ArrowUp',tD:'ArrowDown',tL:'ArrowLeft',tR:'ArrowRight',tB:'Space',tN:'ShiftLeft'};
+  Object.entries(m).forEach(function(en){
+    var el=document.getElementById(en[0]);
+    if(!el) return;
+    el.addEventListener('touchstart',function(e){e.preventDefault();K[en[1]]=true;},{passive:false});
+    el.addEventListener('touchend',function(e){e.preventDefault();K[en[1]]=false;},{passive:false});
+    el.addEventListener('mousedown',function(e){e.preventDefault();K[en[1]]=true;});
+    el.addEventListener('mouseup',function(e){e.preventDefault();K[en[1]]=false;});
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   SPEEDOMETER
+═══════════════════════════════════════════════════════ */
+var sCtx=document.getElementById('sc').getContext('2d');
+function drawSpeed(spd){
+  var W=146,H=146,cx=73,cy=73,R=60;
+  sCtx.clearRect(0,0,W,H);
+  var sa=Math.PI*.75,ea=Math.PI*2.25,ratio=Math.min(spd/200,1);
+  sCtx.beginPath();sCtx.arc(cx,cy,R,0,Math.PI*2);
+  sCtx.fillStyle='rgba(0,0,0,.65)';sCtx.fill();
+  sCtx.strokeStyle='rgba(255,255,255,.1)';sCtx.lineWidth=1.5;sCtx.stroke();
+  sCtx.beginPath();sCtx.arc(cx,cy,R-8,sa,ea);
+  sCtx.strokeStyle='rgba(255,255,255,.09)';sCtx.lineWidth=9;sCtx.lineCap='round';sCtx.stroke();
+  var ag=sCtx.createLinearGradient(0,0,W,0);
+  ag.addColorStop(0,'#00e5ff');ag.addColorStop(.6,'#00ff99');ag.addColorStop(1,'#ff4500');
+  sCtx.beginPath();sCtx.arc(cx,cy,R-8,sa,sa+ratio*(ea-sa));
+  sCtx.strokeStyle=ag;sCtx.lineWidth=9;sCtx.lineCap='round';sCtx.stroke();
+  for(var i=0;i<=10;i++){
+    var a=sa+(i/10)*(ea-sa);
+    sCtx.beginPath();
+    sCtx.moveTo(cx+(R-17)*Math.cos(a),cy+(R-17)*Math.sin(a));
+    sCtx.lineTo(cx+(R-12)*Math.cos(a),cy+(R-12)*Math.sin(a));
+    sCtx.strokeStyle=i%5===0?'rgba(255,255,255,.55)':'rgba(255,255,255,.22)';
+    sCtx.lineWidth=i%5===0?2:1;sCtx.stroke();
+  }
+  var na=sa+ratio*(ea-sa);
+  sCtx.beginPath();sCtx.moveTo(cx,cy);
+  sCtx.lineTo(cx+(R-22)*Math.cos(na),cy+(R-22)*Math.sin(na));
+  sCtx.strokeStyle='#ff4500';sCtx.lineWidth=3;sCtx.lineCap='round';sCtx.stroke();
+  sCtx.beginPath();sCtx.arc(cx,cy,4.5,0,Math.PI*2);
+  sCtx.fillStyle='#ff4500';sCtx.fill();
+  sCtx.fillStyle='#fff';sCtx.font='bold 23px Orbitron,monospace';
+  sCtx.textAlign='center';sCtx.textBaseline='middle';
+  sCtx.fillText(Math.round(spd),cx,cy+18);
+  sCtx.font='9px Inter,sans-serif';sCtx.fillStyle='rgba(255,255,255,.42)';
+  sCtx.fillText('KM/H',cx,cy+34);
+}
+
+/* ═══════════════════════════════════════════════════════
+   MINIMAP WITH REAL DISTRICT 1 MAP
+═══════════════════════════════════════════════════════ */
+var mCtx=document.getElementById('mm').getContext('2d');
+function drawMM(){
+  if(!carM) return;
+  var W=158,H=158,cx=79,cy=79,sc=.055;
+  mCtx.clearRect(0,0,W,H);
+  mCtx.fillStyle='rgba(12,20,30,.85)'; mCtx.fillRect(0,0,W,H);
+  var cp=carM.position;
+
+  // Real circuit line
+  mCtx.beginPath();
+  trackPts.forEach(function(p,i){
+    var mx=cx+(p.x-cp.x)*sc,my=cy+(p.z-cp.z)*sc;
+    i===0?mCtx.moveTo(mx,my):mCtx.lineTo(mx,my);
+  });
+  mCtx.strokeStyle='rgba(0,229,255,.55)'; mCtx.lineWidth=3.5; mCtx.stroke();
+
+  // Checkpoints
+  WPS.forEach(function(w,i){
+    var mx=cx+(w.x-cp.x)*sc,my=cy+(w.z-cp.z)*sc;
+    mCtx.beginPath(); mCtx.arc(mx,my,2.4,0,Math.PI*2);
+    mCtx.fillStyle=i===G.nextCP?'#ff4500':'rgba(255,255,255,.3)'; mCtx.fill();
+  });
+
+  // Remotes
+  remotes.forEach(function(r,id){
+    var mx=cx+(r.p.x-cp.x)*sc,my=cy+(r.p.z-cp.z)*sc;
+    mCtx.beginPath(); mCtx.arc(mx,my,4.2,0,Math.PI*2);
+    mCtx.fillStyle=(G.peers.get(id)||{color:'#fff'}).color; mCtx.fill();
+  });
+
+  // Local car
+  mCtx.beginPath(); mCtx.arc(cx,cy,5.5,0,Math.PI*2);
+  mCtx.fillStyle=G.me.color; mCtx.fill();
+  mCtx.strokeStyle='#fff'; mCtx.lineWidth=1.5; mCtx.stroke();
+
+  var yaw=carM.rotation.y;
+  mCtx.beginPath();
+  mCtx.moveTo(cx+8*Math.sin(yaw),cy+8*Math.cos(yaw));
+  mCtx.lineTo(cx+3*Math.sin(yaw+2.4),cy+3*Math.cos(yaw+2.4));
+  mCtx.lineTo(cx+3*Math.sin(yaw-2.4),cy+3*Math.cos(yaw-2.4));
+  mCtx.closePath(); mCtx.fillStyle='#fff'; mCtx.fill();
+}
+
+/* ═══════════════════════════════════════════════════════
+   CHECKPOINT LOGIC
+═══════════════════════════════════════════════════════ */
+function checkCPs(){
+  if(!carM||G.phase!=='racing') return;
+  var cp=carM.position,w=WPS[G.nextCP];
+  if(Math.hypot(cp.x-w.x,cp.z-w.z)>G.CPR) return;
+
+  // Update HUD Location Tag
+  var tag = eid('locTag');
+  if (tag) tag.innerHTML = '📍 <span>' + w.n + '</span>';
+
+  if(G.nextCP===0){
+    if(G.lap>0) bcast({type:'LAP',lap:G.lap});
+    G.lap++;
+    eid('lpt').textContent='LAP '+Math.min(G.lap,G.LAPS)+'/'+G.LAPS;
+    if(G.lap>1) flash('🏁 Vòng '+(G.lap-1)+' xong!');
+    if(G.lap>G.LAPS){onFinish();return;}
+  } else {
+    cpFlash(); toast('✅ '+w.n+' ('+G.nextCP+'/'+(WPS.length-1)+')');
+  }
+  G.nextCP=(G.nextCP+1)%WPS.length;
+}
+function cpFlash(){var e=eid('cpf');if(e){e.classList.add('on');setTimeout(function(){e.classList.remove('on');},250);}}
+function flash(msg){var e=eid('sf');if(e){e.textContent=msg;e.classList.remove('on');void e.offsetHeight;e.classList.add('on');}}
+function onFinish(){
+  G.finished=true;G.phase='results';
+  var t=(Date.now()-G.raceStart)/1000;
+  bcast({type:'FIN',name:G.me.name,time:t});
+  toast('🏆 Hoàn thành đua!');
+  setTimeout(showResults,2000);
+}
+
+function respawn(){
+  if(!cBody) return;
+  var last=G.nextCP===0?WPS.length-1:G.nextCP-1;
+  var w=WPS[last];
+  carVel=0;
+  carM.position.set(w.x,0.35,w.z);
+  cBody.position.set(w.x,0.35,w.z);
+  toast('🔄 Hồi sinh tại '+w.n);
+}
+
+function showResults(){
+  var res=[{name:G.me.name,time:(Date.now()-G.raceStart)/1000,color:G.me.color}];
+  G.peers.forEach(function(p){if(p.finishTime)res.push({name:p.name,time:p.finishTime,color:p.color});});
+  res.sort(function(a,b){return a.time-b.time;});
+  var pod=eid('pod');if(pod)pod.innerHTML='';
+  res.forEach(function(r,i){
+    var m=Math.floor(r.time/60),s=(r.time%60).toFixed(3);
+    var el=document.createElement('div');el.className='pr';
+    el.innerHTML='<div class="prk '+(i===0?'rk1':i===1?'rk2':i===2?'rk3':'')+'">'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1)+'</div>'+
+      '<div style="width:10px;height:10px;border-radius:50%;background:'+r.color+';flex-shrink:0"></div>'+
+      '<div class="prn">'+r.name+'</div><div class="prt">'+m+':'+(s.length<6?'0'+s:s)+'</div>';
+    if(pod)pod.appendChild(el);
+  });
+  show('RS');hide('HUD');
+}
+
+/* ═══════════════════════════════════════════════════════
+   NETWORK
+═══════════════════════════════════════════════════════ */
+function bcast(data){
+  if(G.isHost) G.conns.forEach(function(c){if(c.open)c.send(data);});
+  else if(G.conns[0]&&G.conns[0].open) G.conns[0].send(data);
+}
+function onMsg(conn,data){
+  if(data.type==='JOIN'){
+    addRemote(data.id,data.name,data.color);
+    G.peers.set(data.id,{name:data.name,color:data.color});
+    updLobby();
+    if(G.isHost) G.conns.forEach(function(c){if(c!==conn&&c.open)c.send(data);});
+  } else if(data.type==='ST'){
+    setRemote(data.id,data.p,data.q,data.s);
+    if(G.isHost) G.conns.forEach(function(c){if(c!==conn&&c.open)c.send(data);});
+  } else if(data.type==='GO'){
+    if(!G.isHost){prepRace();countdown();}
+  } else if(data.type==='FIN'){
+    var peer=G.peers.get(conn&&conn.peer);
+    if(peer){peer.finishTime=data.time;toast('🏁 '+data.name+' hoàn thành!');}
+  } else if(data.type==='BYE'){
+    rmRemote(data.id);G.peers.delete(data.id);updLobby();
+  }
+}
+var syncT=0;
+function syncNet(dt){
+  if(G.phase!=='racing') return;
+  syncT+=dt;if(syncT<G.SYNC) return;syncT=0;
+  bcast({type:'ST',id:G.me.id,
+    p:{x:carM.position.x,y:carM.position.y,z:carM.position.z},
+    q:{x:carM.quaternion.x,y:carM.quaternion.y,z:carM.quaternion.z,w:carM.quaternion.w},
+    s:G.speed});
+}
+
+/* ═══════════════════════════════════════════════════════
+   CAMERA
+═══════════════════════════════════════════════════════ */
+var camTgt=new THREE.Vector3(),camP2=new THREE.Vector3();
+function updCam(){
+  if(!carM) return;
+  var cp=carM.position,cq=carM.quaternion;
+  if(G.camMode===0){
+    var off=new THREE.Vector3(0,8.5,-20);off.applyQuaternion(cq);
+    camP2.copy(cp).add(off);camTgt.copy(cp).add(new THREE.Vector3(0,1.5,0));
+  } else if(G.camMode===1){
+    camP2.set(cp.x,95,cp.z);camTgt.copy(cp);
+  } else {
+    var off2=new THREE.Vector3(0,.9,2);off2.applyQuaternion(cq);
+    camP2.copy(cp).add(off2);
+    var fwd=new THREE.Vector3(0,.3,32);fwd.applyQuaternion(cq);
+    camTgt.copy(cp).add(fwd);
+  }
+  cam.position.lerp(camP2,.1);cam.lookAt(camTgt);
+  sun.position.set(cp.x+260,480,cp.z+260);
+  sun.target.position.copy(cp);sun.target.updateMatrixWorld();
+}
+
+/* ═══════════════════════════════════════════════════════
+   DIRECT KINEMATIC ARCADE VEHICLE PHYSICS
+═══════════════════════════════════════════════════════ */
+var carVel = 0;
+var carYaw = 0;
+var stuckT2 = 0;
+
+function prepRace(){
+  G.lap=0;G.nextCP=0;G.nitro=100;G.finished=false;G.speed=0;stuckT2=0;carVel=0;
+  G.phase='preparing';
+  var w0=WPS[0],w1=WPS[1];
+  spawnCar(G.me.color,w0.x,w0.z);
+  var dx=w1.x-w0.x,dz=w1.z-w0.z;
+  carYaw = Math.atan2(dx,dz);
+  if(carM) carM.rotation.y = carYaw;
+}
+
+function updCar(dt){
+  if(!carM) return;
+
+  var isUp    = K['ArrowUp']   || K['KeyW'] || K['w'] || K['W'] || K['Up'];
+  var isDown  = K['ArrowDown'] || K['KeyS'] || K['s'] || K['S'] || K['Down'];
+  var isLeft  = K['ArrowLeft'] || K['KeyA'] || K['a'] || K['A'] || K['Left'];
+  var isRight = K['ArrowRight']|| K['KeyD'] || K['d'] || K['D'] || K['Right'];
+  var isBrake = K['Space']     || K[' '];
+  var isNitro = K['ShiftLeft'] || K['ShiftRight'] || K['Shift'];
+
+  var maxSpd = (isNitro && G.nitro > 0 && isUp) ? 48 : 32;
+
+  if (isUp) {
+    carVel = Math.min(carVel + 1.2, maxSpd);
+    if (isNitro && G.nitro > 0) G.nitro = Math.max(0, G.nitro - 0.7);
+  } else if (isDown) {
+    carVel = Math.max(carVel - 1.4, -14);
+  } else if (isBrake) {
+    carVel *= 0.85;
+  } else {
+    carVel *= 0.95;
+  }
+
+  if (!isNitro) G.nitro = Math.min(100, G.nitro + 0.12);
+
+  // Steering
+  if (isLeft && Math.abs(carVel) > 0.1) {
+    carYaw += 0.04 * (carVel < 0 ? -1 : 1);
+  }
+  if (isRight && Math.abs(carVel) > 0.1) {
+    carYaw -= 0.04 * (carVel < 0 ? -1 : 1);
+  }
+
+  // Update car position & orientation directly
+  carM.rotation.y = carYaw;
+  var fwd = new THREE.Vector3(Math.sin(carYaw), 0, Math.cos(carYaw));
+  carM.position.addScaledVector(fwd, carVel * (dt / 1000) * 1.5);
+  carM.position.y = 0.35;
+
+  if (cBody) {
+    cBody.position.copy(carM.position);
+    cBody.quaternion.setFromEuler(0, carYaw, 0);
+  }
+
+  G.speed = Math.abs(carVel) * 3.6;
+
+  var spinD = carVel * 0.06;
+  if (carM._spin) carM._spin.forEach(function(s){ s.rotation.x -= spinD; });
+  if (carM._sg) carM._sg.forEach(function(s){ s.rotation.y = (isLeft ? 0.45 : isRight ? -0.45 : 0); });
+
+  var nf = eid('nf'); if (nf) nf.style.height = G.nitro + '%';
+}
+
+function updRemotes(dt){
+  remotes.forEach(function(r){
+    r.m.position.lerp(r.p,.28);r.m.quaternion.slerp(r.q,.28);
+    if(r.m._spin) r.m._spin.forEach(function(s){s.rotation.x-=r.s*.00015*dt;});
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   HUD
+═══════════════════════════════════════════════════════ */
+function updHUD(ts){
+  if(G.phase!=='racing') return;
+  var el=(Date.now()-G.raceStart)/1000;
+  var mm=Math.floor(el/60),ss=(el%60).toFixed(1);
+  if(ss.length<3)ss='0'+ss;
+  var tmr=eid('tmr');if(tmr)tmr.textContent=mm+':'+ss;
+  drawSpeed(G.speed);drawMM();
+  var t=ts*.002;
+  cpMeshes.forEach(function(c,i){
+    if(!c.mesh) return;
+    c.mesh.rotation.z=t+i*.7;
+    c.mesh.material.emissiveIntensity=.3+Math.sin(t*3+i)*.18;
+  });
+  remotes.forEach(function(r,id){
+    var sp=r.p.clone().project(cam);
+    var x=(sp.x*.5+.5)*window.innerWidth,y=(1-(sp.y*.5+.5))*window.innerHeight-44;
+    if(sp.z<1){r.l.style.display='block';r.l.style.left=x+'px';r.l.style.top=y+'px';}
+    else r.l.style.display='none';
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   COUNTDOWN
+═══════════════════════════════════════════════════════ */
+function countdown(){
+  show('CD');hide('LB');
+  var el=eid('cdn'),n=3;
+  var go=function(){
+    if(n>0){
+      if(el){
+        el.textContent=n;el.style.color='hsl('+(n*30)+',100%,60%)';
+        el.style.animation='none';void el.offsetHeight;el.style.animation='cp .85s ease-out';
+      }
+      n--;setTimeout(go,960);
+    } else {
+      if(el){
+        el.textContent='GO!';el.style.color='#00ff88';
+        el.style.animation='none';void el.offsetHeight;el.style.animation='cp .5s ease-out';
+      }
+      setTimeout(function(){hide('CD');show('HUD');G.phase='racing';G.raceStart=Date.now();},700);
+    }
+  };
+  go();
+}
+
+/* ═══════════════════════════════════════════════════════
+   LOBBY
+═══════════════════════════════════════════════════════ */
+function updLobby(){
+  var el=eid('plist');if(el)el.innerHTML='';
+  var mkItem=function(n,c,host){
+    var d=document.createElement('div');d.className='pi';
+    d.innerHTML='<div class="pd" style="background:'+c+'"></div><div>'+n+'</div>'+(host?'<span class="pb">HOST</span>':'');
+    if(el)el.appendChild(d);
+  };
+  mkItem(G.me.name,G.me.color,G.isHost);
+  G.peers.forEach(function(p){mkItem(p.name,p.color,false);});
+  var lst=eid('lst');if(lst)lst.textContent='Đang chờ... ('+(1+G.peers.size)+'/'+G.MAX+')';
+  var bStart=eid('bStart');if(bStart)bStart.style.display=G.isHost?'block':'none';
+}
+
+/* ═══════════════════════════════════════════════════════
+   MENU SETUP
+═══════════════════════════════════════════════════════ */
+function setupMenu(){
+  document.querySelectorAll('.cd').forEach(function(d){
+    d.addEventListener('click',function(){
+      document.querySelectorAll('.cd').forEach(function(x){x.classList.remove('on');});
+      d.classList.add('on');G.me.color=d.dataset.c;
+    });
+  });
+
+  var bH=eid('bH');
+  if(bH) bH.addEventListener('click',function(){
+    var ni=eid('ni');
+    G.me.name=(ni&&ni.value.trim())||'Tay Đua';
+    G.isHost=true;menuCamOn=false;
+    var code='GG'+Math.random().toString(36).substring(2,6).toUpperCase();
+    G.roomCode=code;G.me.id=code;
+    try{
+      if(typeof Peer === 'undefined'){ startSolo(); return; }
+      G.myPeer=new Peer(code,{host:'0.peerjs.com',port:443,secure:true});
+      G.myPeer.on('open',function(id){
+        var rc=eid('rc');if(rc)rc.textContent=id;
+        updLobby();hide('MS');show('LB');
+        toast('🎮 Phòng tạo xong! Chia sẻ mã cho bạn bè');
+      });
+      G.myPeer.on('connection',function(conn){
+        if(G.conns.length>=G.MAX-1){conn.close();return;}
+        G.conns.push(conn);
+        conn.on('open',function(){
+          conn.send({type:'JOIN',id:G.me.id,name:G.me.name,color:G.me.color});
+          G.peers.forEach(function(p,pid){conn.send({type:'JOIN',id:pid,name:p.name,color:p.color});});
+        });
+        conn.on('data',function(d){onMsg(conn,d);});
+        conn.on('close',function(){
+          G.conns=G.conns.filter(function(c){return c!==conn;});
+          rmRemote(conn.peer);G.peers.delete(conn.peer);updLobby();
+        });
+      });
+      G.myPeer.on('error',function(e){toast('❌ PeerJS: '+e.message);});
+    }catch(e){startSolo();}
+  });
+
+  var bJ=eid('bJ');
+  if(bJ) bJ.addEventListener('click',function(){
+    var ci=eid('ci');
+    var code=(ci&&ci.value.trim().toUpperCase())||'';
+    if(code.length<4){toast('⚠️ Nhập mã phòng!');return;}
+    var ni=eid('ni');
+    G.me.name=(ni&&ni.value.trim())||'Tay Đua';
+    G.isHost=false;G.roomCode=code;menuCamOn=false;
+    if(typeof Peer === 'undefined'){ toast('❌ PeerJS chưa sẵn sàng'); return; }
+    G.myPeer=new Peer();
+    G.myPeer.on('open',function(myId){
+      G.me.id=myId;
+      var conn=G.myPeer.connect(code,{reliable:true});
+      G.conns=[conn];
+      conn.on('open',function(){
+        conn.send({type:'JOIN',id:myId,name:G.me.name,color:G.me.color});
+        var rc=eid('rc');if(rc)rc.textContent=code;
+        updLobby();hide('MS');show('LB');
+        toast('✅ Đã vào phòng!');
+      });
+      conn.on('data',function(d){onMsg(conn,d);});
+      conn.on('close',function(){toast('🔌 Mất kết nối');});
+    });
+    G.myPeer.on('error',function(){toast('❌ Không tìm thấy phòng: '+code);});
+  });
+
+  var bS=eid('bS');
+  if(bS) bS.addEventListener('click',startSolo);
+
+  var bStart=eid('bStart');
+  if(bStart) bStart.addEventListener('click',function(){
+    bcast({type:'GO'});prepRace();countdown();
+  });
+  var bLeave=eid('bLeave');
+  if(bLeave) bLeave.addEventListener('click',function(){
+    G.conns.forEach(function(c){c.close();});if(G.myPeer)G.myPeer.destroy();
+    G.conns=[];G.peers.clear();
+    remotes.forEach(function(_,id){rmRemote(id);});
+    hide('LB');show('MS');G.isHost=false;
+  });
+  var bAg=eid('bAg');
+  if(bAg) bAg.addEventListener('click',function(){
+    hide('RS');show('LB');G.phase='lobby';
+    remotes.forEach(function(_,id){rmRemote(id);});G.peers.clear();updLobby();
+  });
+  var bMn=eid('bMn');
+  if(bMn) bMn.addEventListener('click',function(){
+    hide('RS');show('MS');
+    G.conns.forEach(function(c){c.close();});if(G.myPeer)G.myPeer.destroy();
+    G.conns=[];G.peers.clear();G.phase='menu';menuCamOn=true;menuCamLoop();
+  });
+}
+
+function startSolo(){
+  var ni=eid('ni');
+  G.me.name=(ni&&ni.value.trim())||'Tay Đua';
+  G.me.id='solo';G.isHost=true;menuCamOn=false;
+  hide('MS');prepRace();countdown();
+}
+
+/* ═══════════════════════════════════════════════════════
+   UI HELPERS
+═══════════════════════════════════════════════════════ */
+function eid(id){return document.getElementById(id);}
+function show(id){var e=eid(id);if(e)e.classList.remove('off');}
+function hide(id){var e=eid(id);if(e)e.classList.add('off');}
+var _tt;
+function toast(msg,ms){
+  ms=ms||3000;
+  var e=eid('toast');if(!e)return;
+  e.textContent=msg;e.classList.add('on');
+  clearTimeout(_tt);_tt=setTimeout(function(){e.classList.remove('on');},ms);
+}
+function prog(p,t){
+  var lb=eid('lb'), lt=eid('lt');
+  if(lb) lb.style.width=p+'%';
+  if(lt) lt.textContent=t;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MENU ORBIT CAMERA
+═══════════════════════════════════════════════════════ */
+var menuAng=0,menuCamOn=true;
+function menuCamLoop(){
+  if(!menuCamOn) return;
+  menuAng+=.0016;
+  cam.position.set(Math.sin(menuAng)*90,30,Math.cos(menuAng)*90);
+  cam.lookAt(0,0,0);
+  requestAnimationFrame(menuCamLoop);
+}
+
+/* ═══════════════════════════════════════════════════════
+   MAIN LOOP
+═══════════════════════════════════════════════════════ */
+var lastT=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  var dt=Math.min(ts-lastT,60);lastT=ts;
+  if(G.phase==='racing'||G.phase==='preparing'){
+    updCar(dt);updRemotes(dt);
+  }
+  if(G.phase==='racing'){checkCPs();syncNet(dt);updHUD(ts);}
+  if(!menuCamOn) updCam();
+  renderer.render(scene,cam);
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT (Real District 1 HCMC Map)
+═══════════════════════════════════════════════════════ */
+function init(){
+  try {
+    prog(20,'Khởi tạo 3D scene...');
+    buildDistrict1Map();
+    prog(60,'Tạo đường đua Quận 1...');
+    buildTrack();
+    buildCPs();
+    setupTouch();
+    setupMenu();
+    prog(100,'Hoàn tất!');
+
+    setTimeout(function(){
+      hide('LS'); show('MS');
+      G.phase='menu';
+      loadTilesBG();
+      menuCamLoop();
+      requestAnimationFrame(function(ts){lastT=ts; requestAnimationFrame(loop);});
+    }, 150);
+  } catch(err) {
+    showError(err.message || err);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
