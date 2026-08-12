@@ -207,8 +207,11 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:var
     <div style="font-family:var(--fr);font-size:1.1rem;font-weight:900">🏁 Phòng Đua</div>
     <div>
       <div class="rclb">Mã phòng – chia sẻ cho bạn bè</div>
-      <div class="rcc" id="rc">------</div>
-      <div class="rch">Bạn bè nhập mã này để tham gia</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:.6rem;margin:.3rem 0">
+        <div class="rcc" id="rc" style="user-select:all">------</div>
+        <button class="btn bs" id="bCopy" style="padding:.3rem .6rem;font-size:.65rem;width:auto">📋 Copy</button>
+      </div>
+      <div class="rch">Bạn bè dán mã này để tham gia</div>
     </div>
     <div class="pl" id="plist"></div>
     <div class="lst" id="lst">Đang chờ... (1/5)</div>
@@ -1204,16 +1207,24 @@ function setupMenu(){
     var ni=eid('ni');
     G.me.name=(ni&&ni.value.trim())||'Tay Đua';
     G.isHost=true;menuCamOn=false;
-    var code='HCMC'+Math.floor(1000+Math.random()*9000);
-    G.roomCode=code;G.me.id=code;
+
+    bH.textContent='⏳ Đang tạo phòng...'; bH.disabled=true;
+    toast('⌛ Đang kết nối máy chủ tạo phòng...');
+
     try{
-      if(typeof Peer === 'undefined'){ startSolo(); return; }
-      G.myPeer=new Peer(code, iceConfig);
+      if(typeof Peer === 'undefined'){ bH.textContent='🚀 Tạo Phòng Đua'; bH.disabled=false; startSolo(); return; }
+      
+      // Auto-generate guaranteed valid registered Peer ID
+      G.myPeer=new Peer(iceConfig);
+
       G.myPeer.on('open',function(id){
-        var rc=eid('rc');if(rc)rc.textContent=id;
-        updLobby();hide('MS');show('LB');
-        toast('🎮 Phòng tạo xong! Mã: '+id);
+        bH.textContent='🚀 Tạo Phòng Đua'; bH.disabled=false;
+        G.roomCode=id; G.me.id=id;
+        var rc=eid('rc'); if(rc) rc.textContent=id;
+        updLobby(); hide('MS'); show('LB');
+        toast('🎮 Phòng tạo xong! Mã phòng: '+id);
       });
+
       G.myPeer.on('connection',function(conn){
         if(G.conns.length>=G.MAX-1){conn.close();return;}
         G.conns.push(conn);
@@ -1227,15 +1238,15 @@ function setupMenu(){
           rmRemote(conn.peer);G.peers.delete(conn.peer);updLobby();
         });
       });
+
       G.myPeer.on('error',function(e){
-        if(e.type==='unavailable-id'||e.type==='id-taken'){
-          // Retry with new code
-          code='HCMC'+Math.floor(1000+Math.random()*9000);
-          G.roomCode=code;G.me.id=code;
-          var rc=eid('rc');if(rc)rc.textContent=code;
-        }
+        bH.textContent='🚀 Tạo Phòng Đua'; bH.disabled=false;
+        toast('❌ Lỗi tạo phòng: '+(e.type||e));
       });
-    }catch(e){startSolo();}
+    }catch(e){
+      bH.textContent='🚀 Tạo Phòng Đua'; bH.disabled=false;
+      startSolo();
+    }
   });
 
   var bJ=eid('bJ');
@@ -1314,6 +1325,13 @@ function setupMenu(){
 
   if(bJ) bJ.addEventListener('click', doJoin);
   if(ci) ci.addEventListener('keypress', function(e){ if(e.key==='Enter') doJoin(); });
+  var bCopy=eid('bCopy');
+  if(bCopy) bCopy.addEventListener('click', function(){
+    if(G.roomCode){
+      navigator.clipboard.writeText(G.roomCode);
+      toast('📋 Đã sao chép mã phòng!');
+    }
+  });
 
   var bS=eid('bS');
   if(bS) bS.addEventListener('click',startSolo);
