@@ -494,61 +494,98 @@ function setRemote(id,p,q,s){
 var trackPts=[], cpMeshes=[];
 
 function buildDistrict1Map(){
-  // Grass Ground
+  // Dark Wet Ground
   var gMesh=new THREE.Mesh(
     new THREE.PlaneGeometry(4500,4500),
-    new THREE.MeshStandardMaterial({color:0x344d25,roughness:.92})
+    new THREE.MeshStandardMaterial({color:0x1a2618, roughness:.85})
   );
   gMesh.rotation.x=-Math.PI/2; gMesh.receiveShadow=true; scene.add(gMesh);
 
-  // 🏛️ 1. CHỢ BẾN THÀNH (Ben Thanh Market - Real Location 10.7720, 106.6981)
+  // 🏛️ 1. CHỢ BẾN THÀNH (High Detail - Real Location 10.7720, 106.6981)
   var pBT = {x: ll2x(10.7720, 106.6981), z: ll2z(10.7720, 106.6981)};
   var bt = new THREE.Group();
-  // Main building body
-  var btb = new THREE.Mesh(new THREE.BoxGeometry(70,14,70),
-    new THREE.MeshStandardMaterial({color:0xddcc99,roughness:.85}));
-  btb.position.y=7; btb.castShadow=true; bt.add(btb);
+  // Main building body with warm arches
+  var btb = new THREE.Mesh(new THREE.BoxGeometry(75,15,75),
+    new THREE.MeshStandardMaterial({color:0xddc494, roughness:.8}));
+  btb.position.y=7.5; btb.castShadow=true; bt.add(btb);
   // Red tile roof
-  var btr = new THREE.Mesh(new THREE.ConeGeometry(46,14,4),
-    new THREE.MeshStandardMaterial({color:0xcc4422,roughness:.75}));
-  btr.position.y=21; btr.rotation.y=Math.PI/4; btr.castShadow=true; bt.add(btr);
+  var btr = new THREE.Mesh(new THREE.ConeGeometry(50,15,4),
+    new THREE.MeshStandardMaterial({color:0xb53018, roughness:.7}));
+  btr.position.y=22.5; btr.rotation.y=Math.PI/4; btr.castShadow=true; bt.add(btr);
+  // Front Arch Facade (Cổng Nam Chợ Bến Thành)
+  var facade = new THREE.Mesh(new THREE.BoxGeometry(22,22,6),
+    new THREE.MeshStandardMaterial({color:0xeeddbb, roughness:.75}));
+  facade.position.set(0,11,38); facade.castShadow=true; bt.add(facade);
+  // Neon Sign "CHỢ BẾN THÀNH"
+  var btSign = new THREE.Mesh(new THREE.BoxGeometry(16,2.5,.4),
+    new THREE.MeshStandardMaterial({color:0xff8800, emissive:0xff8800, emissiveIntensity:2.5}));
+  btSign.position.set(0,21.5,41.2); bt.add(btSign);
   // Clock Tower (Tháp Đồng Hồ)
-  var tower = new THREE.Mesh(new THREE.BoxGeometry(16,36,16),
-    new THREE.MeshStandardMaterial({color:0xeeeedd,roughness:.8}));
-  tower.position.set(0,25,32); tower.castShadow=true; bt.add(tower);
-  var towerRoof = new THREE.Mesh(new THREE.ConeGeometry(12,12,4),
-    new THREE.MeshStandardMaterial({color:0xcc4422,roughness:.75}));
-  towerRoof.position.set(0,49,32); towerRoof.rotation.y=Math.PI/4; bt.add(towerRoof);
+  var tower = new THREE.Mesh(new THREE.BoxGeometry(14,38,14),
+    new THREE.MeshStandardMaterial({color:0xf0ead6, roughness:.75}));
+  tower.position.set(0,29,38); tower.castShadow=true; bt.add(tower);
+  // Lit Clock Face
+  var clockMat = new THREE.MeshStandardMaterial({color:0xfffaee, emissive:0xffe0a0, emissiveIntensity:2});
+  var clock = new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,.4,16), clockMat);
+  clock.rotation.x=Math.PI/2; clock.position.set(0,34,45.2); bt.add(clock);
+  var towerRoof = new THREE.Mesh(new THREE.ConeGeometry(11,12,4),
+    new THREE.MeshStandardMaterial({color:0xb53018, roughness:.7}));
+  towerRoof.position.set(0,54,38); towerRoof.rotation.y=Math.PI/4; bt.add(towerRoof);
+
+  // Warm Ben Thanh Ambient Light
+  var btLight = new THREE.PointLight(0xffaa44, 2.5, 90);
+  btLight.position.set(0, 15, 45); bt.add(btLight);
+
   bt.position.set(pBT.x, 0, pBT.z);
   scene.add(bt);
 
-  // 🏙️ 2. TÒA NHÀ BITEXCO FINANCIAL TOWER (Real Location 10.7716, 106.7044)
+  // 🏙️ 2. TÒA NHÀ BITEXCO FINANCIAL TOWER (High Detail - Real Location 10.7716, 106.7044)
   var pBit = {x: ll2x(10.7716, 106.7044), z: ll2z(10.7716, 106.7044)};
   var bit = new THREE.Group();
-  var tw = new THREE.Mesh(new THREE.CylinderGeometry(8,14,220,12),
-    new THREE.MeshStandardMaterial({color:0x5588bb,metalness:.8,roughness:.2}));
-  tw.position.y=110; tw.castShadow=true; bit.add(tw);
+  var tw = new THREE.Mesh(new THREE.CylinderGeometry(8,16,240,16),
+    new THREE.MeshStandardMaterial({color:0x336699, metalness:.85, roughness:.15}));
+  tw.position.y=120; tw.castShadow=true; bit.add(tw);
+
+  // Glowing Blue Window Rings
+  for(var wH=20; wH<=220; wH+=25){
+    var ringRadius = 16 - (wH/240)*8;
+    var windowRing = new THREE.Mesh(new THREE.CylinderGeometry(ringRadius+.2, ringRadius+.2, 1.2, 16),
+      new THREE.MeshStandardMaterial({color:0x00ccff, emissive:0x00ccff, emissiveIntensity:1.5}));
+    windowRing.position.y = wH; bit.add(windowRing);
+  }
+
   // Helipad (Sân đáp trực thăng tầng 52)
-  var helipad = new THREE.Mesh(new THREE.CylinderGeometry(18,12,3,24),
-    new THREE.MeshStandardMaterial({color:0x7799cc,metalness:.8,roughness:.2}));
-  helipad.position.set(8,160,0); bit.add(helipad);
+  var helipad = new THREE.Mesh(new THREE.CylinderGeometry(20,12,3.5,24),
+    new THREE.MeshStandardMaterial({color:0x5588cc, metalness:.9, roughness:.1}));
+  helipad.position.set(10,170,0); bit.add(helipad);
+  var heliH = new THREE.Mesh(new THREE.BoxGeometry(8,.4,8),
+    new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffffff, emissiveIntensity:1.5}));
+  heliH.position.set(10,172,0); bit.add(heliH);
+  // Red Beacon Light
+  var beacon = new THREE.PointLight(0xff0000, 3, 120);
+  beacon.position.set(0, 242, 0); bit.add(beacon);
+
   bit.position.set(pBit.x, 0, pBit.z);
   scene.add(bit);
 
   // ⛪ 3. NHÀ THỜ ĐỨC BÀ SÀI GÒN (Saigon Notre-Dame - Real Location 10.7798, 106.6990)
   var pND = {x: ll2x(10.7798, 106.6990), z: ll2z(10.7798, 106.6990)};
   var nd = new THREE.Group();
-  var ndBody = new THREE.Mesh(new THREE.BoxGeometry(26,22,50),
-    new THREE.MeshStandardMaterial({color:0xcc6644,roughness:.8})); // Red brick
-  ndBody.position.y=11; ndBody.castShadow=true; nd.add(ndBody);
+  var ndBody = new THREE.Mesh(new THREE.BoxGeometry(28,24,54),
+    new THREE.MeshStandardMaterial({color:0xa53818, roughness:.75})); // Authentic Red Brick
+  ndBody.position.y=12; ndBody.castShadow=true; nd.add(ndBody);
+  // Stained Glass Rose Window
+  var roseWin = new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,.4,16),
+    new THREE.MeshStandardMaterial({color:0xffaa22, emissive:0xffaa22, emissiveIntensity:2}));
+  roseWin.rotation.x=Math.PI/2; roseWin.position.set(0,20,27.2); nd.add(roseWin);
   // Twin spires (Hai tháp chuông)
-  [-7,7].forEach(function(x){
-    var sp1 = new THREE.Mesh(new THREE.BoxGeometry(7,36,8),
-      new THREE.MeshStandardMaterial({color:0xbb5533,roughness:.8}));
-    sp1.position.set(x,36,22); sp1.castShadow=true; nd.add(sp1);
-    var spTop = new THREE.Mesh(new THREE.ConeGeometry(5,24,4),
-      new THREE.MeshStandardMaterial({color:0x446655,metalness:.5,roughness:.6}));
-    spTop.position.set(x,66,22); spTop.rotation.y=Math.PI/4; spTop.castShadow=true; nd.add(spTop);
+  [-7.5,7.5].forEach(function(x){
+    var sp1 = new THREE.Mesh(new THREE.BoxGeometry(7.5,38,8.5),
+      new THREE.MeshStandardMaterial({color:0x942d14, roughness:.8}));
+    sp1.position.set(x,38,24); sp1.castShadow=true; nd.add(sp1);
+    var spTop = new THREE.Mesh(new THREE.ConeGeometry(5.2,26,4),
+      new THREE.MeshStandardMaterial({color:0x2d6855, metalness:.5, roughness:.6}));
+    spTop.position.set(x,70,24); spTop.rotation.y=Math.PI/4; spTop.castShadow=true; nd.add(spTop);
   });
   nd.position.set(pND.x, 0, pND.z);
   scene.add(nd);
@@ -557,11 +594,10 @@ function buildDistrict1Map(){
   var pDinh = {x: ll2x(10.7770, 106.6953), z: ll2z(10.7770, 106.6953)};
   var dinh = new THREE.Group();
   var dinhBody = new THREE.Mesh(new THREE.BoxGeometry(90,16,45),
-    new THREE.MeshStandardMaterial({color:0xeeeeee,roughness:.7}));
+    new THREE.MeshStandardMaterial({color:0xeeeeee, roughness:.7}));
   dinhBody.position.y=8; dinhBody.castShadow=true; dinh.add(dinhBody);
-  // Front lawn oval (Thảm cỏ)
   var lawn = new THREE.Mesh(new THREE.CylinderGeometry(35,35,1,32),
-    new THREE.MeshStandardMaterial({color:0x2d6b1d,roughness:.9}));
+    new THREE.MeshStandardMaterial({color:0x2d6b1d, roughness:.9}));
   lawn.position.set(0,.5,45); dinh.add(lawn);
   dinh.position.set(pDinh.x, 0, pDinh.z);
   scene.add(dinh);
@@ -570,66 +606,88 @@ function buildDistrict1Map(){
   var pTurtle = {x: ll2x(10.7826, 106.6959), z: ll2z(10.7826, 106.6959)};
   var turtle = new THREE.Group();
   var pool = new THREE.Mesh(new THREE.CylinderGeometry(28,28,1.2,32),
-    new THREE.MeshStandardMaterial({color:0x2288cc,roughness:.2,metalness:.8}));
+    new THREE.MeshStandardMaterial({color:0x00aaff, emissive:0x0044aa, emissiveIntensity:.8, roughness:.2}));
   pool.position.y=.6; turtle.add(pool);
   var monument = new THREE.Mesh(new THREE.CylinderGeometry(2,5,34,5),
-    new THREE.MeshStandardMaterial({color:0xbbbbbb,roughness:.8}));
+    new THREE.MeshStandardMaterial({color:0xcccccc, roughness:.8}));
   monument.position.y=17; turtle.add(monument);
   turtle.position.set(pTurtle.x, 0, pTurtle.z);
   scene.add(turtle);
 
-  // 🏙️ District 1 City Buildings (Scatter around real blocks)
+  // 🏙️ District 1 City Buildings & Glowing Neon Signs
   var bMats=[
-    new THREE.MeshStandardMaterial({color:0x778899,roughness:.75}),
-    new THREE.MeshStandardMaterial({color:0x999988,roughness:.85}),
-    new THREE.MeshStandardMaterial({color:0x889988,roughness:.80}),
-    new THREE.MeshStandardMaterial({color:0xaaaa99,roughness:.82})
+    new THREE.MeshStandardMaterial({color:0x334455, roughness:.7}),
+    new THREE.MeshStandardMaterial({color:0x554433, roughness:.8}),
+    new THREE.MeshStandardMaterial({color:0x445544, roughness:.75}),
+    new THREE.MeshStandardMaterial({color:0x555544, roughness:.78})
   ];
+  var neonColors = [0x00e5ff, 0xff0055, 0xffaa00, 0x00ff66, 0xaa00ff];
 
-  for(var i=0; i<70; i++){
-    var ang = (i/70)*Math.PI*2;
-    var rad = 180 + (i%7)*55;
+  for(var i=0; i<75; i++){
+    var ang = (i/75)*Math.PI*2;
+    var rad = 170 + (i%7)*55;
     var bx = Math.cos(ang)*rad, bz = Math.sin(ang)*rad;
-    // Skip landmark zones
-    if(Math.hypot(bx-pBT.x, bz-pBT.z)<60 || Math.hypot(bx-pBit.x, bz-pBit.z)<50 ||
-       Math.hypot(bx-pND.x, bz-pND.z)<50 || Math.hypot(bx-pDinh.x, bz-pDinh.z)<60) continue;
-    var bw=16+Math.random()*20, bd=16+Math.random()*20, bh=10+Math.random()*40;
+    if(Math.hypot(bx-pBT.x, bz-pBT.z)<65 || Math.hypot(bx-pBit.x, bz-pBit.z)<55 ||
+       Math.hypot(bx-pND.x, bz-pND.z)<55 || Math.hypot(bx-pDinh.x, bz-pDinh.z)<65) continue;
+    var bw=16+Math.random()*20, bd=16+Math.random()*20, bh=12+Math.random()*42;
     var mat=bMats[i%bMats.length];
     var mesh=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),mat);
     mesh.position.set(bx,bh/2,bz);
     mesh.castShadow=mesh.receiveShadow=true; scene.add(mesh);
+
+    // Glowing Neon Signs on Buildings
+    if(i%2===0){
+      var nColor = neonColors[i%neonColors.length];
+      var neonMat = new THREE.MeshStandardMaterial({color:nColor, emissive:nColor, emissiveIntensity:3});
+      var neonSign = new THREE.Mesh(new THREE.BoxGeometry(bw*.7, 2, .6), neonMat);
+      neonSign.position.set(bx, bh*.75, bz + bd/2 + .3);
+      scene.add(neonSign);
+    }
   }
 }
 
 /* ═══════════════════════════════════════════════════════
-   REAL DISTRICT 1 STREETS CIRCUIT
+   REAL DISTRICT 1 STREETS CIRCUIT WITH NEON EDGES
 ═══════════════════════════════════════════════════════ */
 function buildTrack(){
   trackPts = WPS.map(function(w){ return new THREE.Vector3(w.x, 0.05, w.z); });
   trackPts.push(trackPts[0].clone());
 
   var curve = new THREE.CatmullRomCurve3(trackPts, false, 'catmullrom', 0.5);
-  var cPts = curve.getPoints(350);
+  var cPts = curve.getPoints(360);
 
-  // Real Asphalt Surface
-  var roadMat = new THREE.MeshStandardMaterial({color: 0x222222, roughness: 0.92});
+  // Wet Asphalt Surface
+  var roadMat = new THREE.MeshStandardMaterial({color: 0x1a1a1a, roughness: 0.4, metalness: 0.25});
+  var cyanNeonMat = new THREE.MeshStandardMaterial({color: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 3.5});
+
   for(var r = 0; r < cPts.length - 1; r++){
     var p1 = cPts[r], p2 = cPts[r+1];
     var dx = p2.x - p1.x, dz = p2.z - p1.z;
     var len = Math.sqrt(dx*dx + dz*dz);
     if(len < 0.1) continue;
-    var seg = new THREE.Mesh(new THREE.PlaneGeometry(20, len + 0.4), roadMat);
+
+    // Road surface segment
+    var seg = new THREE.Mesh(new THREE.PlaneGeometry(22, len + 0.4), roadMat);
     seg.position.set((p1.x + p2.x)/2, 0.02, (p1.z + p2.z)/2);
     seg.rotation.x = -Math.PI / 2;
     seg.rotation.z = -Math.atan2(dx, dz);
     seg.receiveShadow = true;
     scene.add(seg);
+
+    // Glowing Cyan Neon Borders on both track edges
+    var perp = new THREE.Vector3(-dz, 0, dx).normalize();
+    [11, -11].forEach(function(side){
+      var nStrip = new THREE.Mesh(new THREE.BoxGeometry(.4, .2, len + 0.2), cyanNeonMat);
+      nStrip.position.set((p1.x + p2.x)/2, 0.1, (p1.z + p2.z)/2).addScaledVector(perp, side);
+      nStrip.rotation.y = Math.atan2(dx, dz);
+      scene.add(nStrip);
+    });
   }
 
   // Lane Dashes
   var dashM = new THREE.MeshBasicMaterial({color: 0xffffff});
-  for(var i=0; i<cPts.length; i+=7){
-    var m = new THREE.Mesh(new THREE.BoxGeometry(.16, .07, 2), dashM);
+  for(var i=0; i<cPts.length; i+=6){
+    var m = new THREE.Mesh(new THREE.BoxGeometry(.18, .08, 2.2), dashM);
     m.position.copy(cPts[i]); m.position.y = .07;
     if(i+1 < cPts.length){
       var d = new THREE.Vector3().subVectors(cPts[i+1], cPts[i]).normalize();
@@ -638,24 +696,9 @@ function buildTrack(){
     scene.add(m);
   }
 
-  // Kerbs (Red & White)
-  var redK = new THREE.MeshStandardMaterial({color: 0xdd2222, roughness: .8});
-  var whtK = new THREE.MeshStandardMaterial({color: 0xeeeeee, roughness: .8});
-  for(var k=0; k<cPts.length; k+=4){
-    var pt = cPts[k];
-    var dir = k+1<cPts.length ? new THREE.Vector3().subVectors(cPts[k+1], cPts[k]).normalize() : new THREE.Vector3(0,0,1);
-    var perp = new THREE.Vector3(-dir.z, 0, dir.x);
-    var km = Math.floor(k/4)%2===0 ? redK : whtK;
-    [10.2, -10.2].forEach(function(o){
-      var kk = new THREE.Mesh(new THREE.BoxGeometry(.6, .12, 2.1), km);
-      kk.position.copy(pt).addScaledVector(perp, o); kk.position.y = .06;
-      kk.rotation.y = Math.atan2(dir.x, dir.z); scene.add(kk);
-    });
-  }
-
   // Start / Finish Line at Ben Thanh Roundabout
-  var sfM = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffffff, emissiveIntensity:.4});
-  var sfLine = new THREE.Mesh(new THREE.BoxGeometry(24, .08, .8), sfM);
+  var sfM = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffffff, emissiveIntensity:.5});
+  var sfLine = new THREE.Mesh(new THREE.BoxGeometry(25, .09, 1.2), sfM);
   sfLine.position.copy(trackPts[0]); sfLine.position.y = .07;
   var d0 = new THREE.Vector3().subVectors(trackPts[1], trackPts[0]).normalize();
   sfLine.rotation.y = Math.atan2(d0.x, d0.z) + Math.PI/2;
@@ -1165,33 +1208,68 @@ function setupMenu(){
   });
 
   var bJ=eid('bJ');
-  if(bJ) bJ.addEventListener('click',function(){
-    var ci=eid('ci');
-    var code=(ci&&ci.value.trim().toUpperCase())||'';
-    if(code.length<4){toast('⚠️ Nhập mã phòng!');return;}
+  var ci=eid('ci');
+  
+  function doJoin(){
+    var code=(ci&&ci.value.trim().toUpperCase().replace(/\s+/g,''))||'';
+    if(code.length<4){toast('⚠️ Nhập mã phòng đầy đủ!');return;}
     var ni=eid('ni');
     G.me.name=(ni&&ni.value.trim())||'Tay Đua';
     G.isHost=false;G.roomCode=code;menuCamOn=false;
-    if(typeof Peer === 'undefined'){ toast('❌ PeerJS chưa sẵn sàng'); return; }
+
+    if(bJ){ bJ.textContent='⏳ Vô...'; bJ.disabled=true; }
+    toast('⌛ Đang kết nối tới phòng '+code+'...');
+
+    var joinTimer = setTimeout(function(){
+      if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
+      toast('⚠️ Chưa tìm thấy phòng '+code+'. Kiểm tra Host đã bấm "Tạo Phòng" chưa!');
+    }, 6500);
+
+    if(typeof Peer === 'undefined'){
+      clearTimeout(joinTimer);
+      if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
+      toast('❌ PeerJS chưa sẵn sàng'); return;
+    }
+
     try{
       G.myPeer=new Peer(iceConfig);
       G.myPeer.on('open',function(myId){
         G.me.id=myId;
         var conn=G.myPeer.connect(code,{reliable:true});
         G.conns=[conn];
+
         conn.on('open',function(){
+          clearTimeout(joinTimer);
+          if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
           conn.send({type:'JOIN',id:myId,name:G.me.name,color:G.me.color});
           var rc=eid('rc');if(rc)rc.textContent=code;
           updLobby();hide('MS');show('LB');
           toast('✅ Đã vào phòng '+code+'!');
         });
+
         conn.on('data',function(d){onMsg(conn,d);});
-        conn.on('close',function(){toast('🔌 Mất kết nối');});
-        conn.on('error',function(e){toast('❌ Lỗi kết nối: '+(e.type||e));});
+        conn.on('close',function(){toast('🔌 Mất kết nối phòng');});
+        conn.on('error',function(e){
+          clearTimeout(joinTimer);
+          if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
+          toast('❌ Lỗi kết nối: '+(e.type||e));
+        });
       });
-      G.myPeer.on('error',function(e){toast('❌ Không tìm thấy phòng: '+code);});
-    }catch(e){toast('❌ Lỗi P2P');}
-  });
+
+      G.myPeer.on('error',function(e){
+        clearTimeout(joinTimer);
+        if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
+        toast('❌ Không tìm thấy mã phòng: '+code);
+      });
+    }catch(e){
+      clearTimeout(joinTimer);
+      if(bJ){ bJ.textContent='Vào →'; bJ.disabled=false; }
+      toast('❌ Lỗi kết nối P2P');
+    }
+  }
+
+  if(bJ) bJ.addEventListener('click', doJoin);
+  if(ci) ci.addEventListener('keypress', function(e){ if(e.key==='Enter') doJoin(); });
 
   var bS=eid('bS');
   if(bS) bS.addEventListener('click',startSolo);
